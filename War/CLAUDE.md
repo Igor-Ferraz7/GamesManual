@@ -7,7 +7,7 @@ O que fazer e em que ordem: `plano-1-guia-interativo.md` e `plano-2-jogo-com-bot
 
 ## Comandos (nesta pasta)
 - `npm run dev`, `npm test`, `npm run build`
-- `npm run telas`: fotos em `fotos/` nos 5 tamanhos do plano (depois do build). Olhe as fotos.
+- `npm run telas`: 55 slides em 6 tamanhos, fotos em `fotos/`. `npm run toque`: deslizar, pinça, menu, índice, teclado. Os dois usam o último build ou um endereço passado como argumento. Olhe as fotos.
 
 ## Onde fica
 - `war2-base/`: material de origem. Não editar. `regras/REGRAS.md` manda; `dados/` alimenta tudo; `slides/` são os 55 slides.
@@ -18,6 +18,7 @@ O que fazer e em que ordem: `plano-1-guia-interativo.md` e `plano-2-jogo-com-bot
 - Não reescrever nem resumir os textos dos slides, nem trocar o visual.
 - Regra, vizinho e chance vêm de `war2-base/dados/`, nunca escritos à mão no código.
 - Slide é 1260 × 600, escalado inteiro e isolado em Shadow DOM. Fontes ficam no documento (`src/comum/fontes.css`).
+- Celular em pé: `Tela` (`src/comum/Tela.tsx`) gira tudo por CSS. Dentro dela, use `@container`, não `@media`, e converta toques com `paraLocal`.
 - Sem servidor, contas, rastreadores ou envio de dados. `noindex`. Nada de arte da Grow.
 - `localStorage` sempre em `try/catch`. Respeitar `prefers-reduced-motion`.
 - Commits em português, um por entrega que funciona. Nunca `push --force`.

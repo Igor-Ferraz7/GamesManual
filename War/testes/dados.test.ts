@@ -4,7 +4,7 @@ import continentes from '../war2-base/dados/continentes.json'
 import fronteiras from '../war2-base/dados/fronteiras.json'
 import objetivos from '../war2-base/dados/objetivos.json'
 import territorios from '../war2-base/dados/territorios.json'
-import { carregarSlide, estiloDosSlides, slides } from '../src/guia/slides'
+import { BLOCOS, carregarSlide, estiloDosSlides, FASES, posicaoDoHash, slides } from '../src/guia/slides'
 
 const par = (a: string, b: string) => [a, b].sort().join('-')
 
@@ -34,6 +34,25 @@ describe('slides', () => {
   it('os 55 abrem e têm o id do índice', async () => {
     expect(slides).toHaveLength(55)
     for (const s of slides) expect(await carregarSlide(s), s.id).toContain(`<section id="${s.id}"`)
+  })
+
+  it('todo link de dentro dos slides leva a um slide que existe', async () => {
+    for (const s of slides)
+      for (const [, href] of (await carregarSlide(s)).matchAll(/<a [^>]*href="([^"]*)"/g))
+        expect(posicaoDoHash(href), `${s.id} → ${href}`).toBeGreaterThanOrEqual(0)
+  })
+
+  it('o endereço de cada slide abre o slide certo', () => {
+    slides.forEach((s, i) => expect(posicaoDoHash(`#/s/${s.id}`)).toBe(i))
+    expect(posicaoDoHash('#/s/nao-existe')).toBe(-1)
+  })
+
+  it('todo slide aparece no índice, com fase conhecida', () => {
+    const blocos = ['capa', ...BLOCOS.map((b) => b.id)]
+    for (const s of slides) {
+      expect(blocos).toContain(s.bloco)
+      if (s.fase) expect(FASES).toHaveProperty(s.fase)
+    }
   })
 
   it('o estilo não leva seletores do documento para o Shadow DOM', () => {

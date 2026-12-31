@@ -1,46 +1,164 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type PointerEvent } from 'react'
+import type { Medidas } from '../comum/Tela'
+import {
+  deslize,
+  FOLGA,
+  limitar,
+  paraLocal,
+  pinca,
+  SEM_ZOOM,
+  toque,
+  type Gesto,
+  type Ponto,
+  type Zoom,
+} from './gestos'
+import { SlideHtml } from './SlideHtml'
 import { ALTURA, LARGURA } from './slides'
-import './palco.css'
 
-/** Escala o palco inteiro para caber na área livre, sem refluir o conteúdo. */
-export function Palco({ children }: { children: ReactNode }) {
-  const moldura = useRef<HTMLDivElement>(null)
-  const [escala, setEscala] = useState(0)
+type Props = {
+  medidas: Medidas
+  posicao: number
+  aoGesto: (g: Exclude<Gesto, null>) => void
+  aoLink: (hash: string) => void
+}
 
-  useLayoutEffect(() => {
-    const medir = () => {
-      const el = moldura.current
-      if (!el) return
-      const vv = window.visualViewport
-      // Multiplicar pelo zoom devolve o tamanho da tela sem a pinça.
-      const largura = vv ? vv.width * vv.scale : window.innerWidth
-      const altura = vv ? vv.height * vv.scale : window.innerHeight
-      el.style.width = `${largura}px`
-      el.style.height = `${altura}px`
-      // O padding da moldura é a área segura (recorte da câmera, barra de gestos).
-      const s = getComputedStyle(el)
-      const livreX = largura - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)
-      const livreY = altura - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)
-      setEscala(Math.min(livreX / LARGURA, livreY / ALTURA))
+const linkEm = (e: Event) =>
+  e.composedPath().find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement)
+
+/** O slide de 1260 × 600, escalado inteiro, com deslizar, tocar, pinça e toque duplo. */
+export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
+  const camada = useRef<HTMLDivElement>(null)
+  const zoom = useRef<Zoom>(SEM_ZOOM)
+  const dedos = useRef(new Map<number, Ponto>())
+  const inicio = useRef({ p: { x: 0, y: 0 }, t: 0, zoom: SEM_ZOOM, dedos: [] as Ponto[] })
+  const arrastou = useRef(false)
+  const foiPinca = useRef(false)
+  const ultimoToque = useRef(0)
+
+  const escala = Math.min(m.largura / LARGURA, m.altura / ALTURA)
+
+  const pintar = (z: Zoom, arrasto = 0) => {
+    if (camada.current)
+      camada.current.style.transform =
+        z.s === 1 && !arrasto ? '' : `translate(${z.x + arrasto}px, ${z.y}px) scale(${z.s})`
+  }
+
+  // Slide novo ou tela virada: volta ao tamanho normal.
+  useEffect(() => {
+    zoom.current = SEM_ZOOM
+    pintar(SEM_ZOOM)
+  }, [posicao, m])
+
+  const recomecar = () => {
+    const pontos = [...dedos.current.values()]
+    inicio.current = {
+      p: pontos[0],
+      t: performance.now(),
+      zoom: zoom.current,
+      dedos: pontos,
     }
-    medir()
-    const alvo = window.visualViewport ?? window
-    alvo.addEventListener('resize', medir)
-    window.addEventListener('resize', medir)
-    return () => {
-      alvo.removeEventListener('resize', medir)
-      window.removeEventListener('resize', medir)
+  }
+
+  const desceu = (e: PointerEvent) => {
+    if (e.button !== 0 || dedos.current.size >= 2) return
+    dedos.current.set(e.pointerId, paraLocal({ x: e.clientX, y: e.clientY }, m))
+    if (dedos.current.size === 1) {
+      arrastou.current = false
+      foiPinca.current = false
+    } else {
+      foiPinca.current = true
+      arrastou.current = true
     }
-  }, [])
+    recomecar()
+  }
+
+  const moveu = (e: PointerEvent) => {
+    if (!dedos.current.has(e.pointerId)) return
+    const p = paraLocal({ x: e.clientX, y: e.clientY }, m)
+    dedos.current.set(e.pointerId, p)
+    const pontos = [...dedos.current.values()]
+    const { p: de, zoom: antes, dedos: antesDedos } = inicio.current
+
+    if (pontos.length === 2) {
+      zoom.current = pinca(antes, antesDedos as [Ponto, Ponto], pontos as [Ponto, Ponto], m)
+      pintar(zoom.current)
+      return
+    }
+    const dx = p.x - de.x
+    const dy = p.y - de.y
+    if (!arrastou.current) {
+      if (Math.hypot(dx, dy) < FOLGA) return
+      arrastou.current = true
+      // Só agora: capturar no começo roubaria o toque dos links do slide.
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    if (zoom.current.s > 1) {
+      zoom.current = limitar({ s: antes.s, x: antes.x + dx, y: antes.y + dy }, m)
+      pintar(zoom.current)
+    } else if (!foiPinca.current && Math.abs(dx) > Math.abs(dy)) {
+      pintar(SEM_ZOOM, dx * 0.6)
+    }
+  }
+
+  const subiu = (e: PointerEvent) => {
+    const p = dedos.current.get(e.pointerId)
+    if (!p) return
+    dedos.current.delete(e.pointerId)
+    if (dedos.current.size) {
+      recomecar() // sobrou um dedo da pinça: continua como arrasto do zoom
+      return
+    }
+    pintar(zoom.current)
+    if (e.type === 'pointercancel' || foiPinca.current) return
+
+    if (arrastou.current) {
+      if (zoom.current.s > 1) return
+      const g = deslize(inicio.current.p, p, performance.now() - inicio.current.t)
+      if (g) aoGesto(g)
+      return
+    }
+    if (linkEm(e.nativeEvent)) return
+    if (zoom.current.s > 1) {
+      // Com zoom, as bordas não trocam de slide. Toque duplo volta ao normal.
+      const agora = performance.now()
+      if (agora - ultimoToque.current < 320) {
+        zoom.current = SEM_ZOOM
+        pintar(SEM_ZOOM)
+        ultimoToque.current = 0
+      } else ultimoToque.current = agora
+      return
+    }
+    const g = toque(p, m.largura)
+    if (g) aoGesto(g)
+  }
 
   return (
-    <div ref={moldura} className="moldura">
-      <div className="caixa" style={{ width: LARGURA * escala, height: ALTURA * escala }}>
+    <div
+      className="area"
+      onPointerDown={desceu}
+      onPointerMove={moveu}
+      onPointerUp={subiu}
+      onPointerCancel={subiu}
+      onDragStart={(e) => e.preventDefault()}
+      onClick={(e) => {
+        const link = linkEm(e.nativeEvent)
+        if (!link) return
+        e.preventDefault()
+        if (!arrastou.current || e.detail === 0) aoLink(link.hash)
+      }}
+    >
+      <div ref={camada} className="camada">
         <div
           className="palco"
-          style={{ width: LARGURA, height: ALTURA, transform: `scale(${escala})` }}
+          style={{
+            width: LARGURA,
+            height: ALTURA,
+            left: (m.largura - LARGURA * escala) / 2,
+            top: (m.altura - ALTURA * escala) / 2,
+            transform: `scale(${escala})`,
+          }}
         >
-          {children}
+          <SlideHtml posicao={posicao} />
         </div>
       </div>
     </div>
