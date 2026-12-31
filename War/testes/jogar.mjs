@@ -386,10 +386,13 @@ const cartasDeTerritorio = (() => {
 
 const todas = new Set()
 const juntar = (f) => () => f().then((v) => v.forEach((x) => todas.add(x)))
-await rodar(4210, [
+const cenas = [
   juntar(() => partida(844, 390, true)),
   juntar(() => partida(740, 360, true, { semente: '21', jogadores: 6 })),
   juntar(() => partida(390, 844, true, { semente: '3', rodadas: 2 })),
   juntar(() => cantos(844, 390)),
   juntar(() => partida(1366, 768, false, { semente: '11', rodadas: 2 })),
-])
+]
+// Um número depois do endereço roda só aquela partida.
+const so = process.argv[3]
+await rodar(4210, so ? [cenas[+so]] : cenas)
