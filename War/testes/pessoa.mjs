@@ -32,12 +32,14 @@ export async function rodar(porta, partes) {
   process.exit(falhas.length ? 1 : 0)
 }
 
-export async function abrir(w, h, { toque = true, hash = '', iphone = false, base = endereco } = {}) {
+export async function abrir(w, h, { toque = true, hash = '', iphone = false, professor = false, base = endereco } = {}) {
   const contexto = await navegador.newContext({ viewport: { width: w, height: h }, hasTouch: toque, isMobile: toque })
   if (iphone)
     await contexto.addInitScript(() =>
       Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }),
     )
+  // O cartão da primeira vez cobre o mapa: só a cena do professor quer ver.
+  if (!professor) await contexto.addInitScript(() => { try { localStorage.setItem('war2:professor', 'nao') } catch {} })
   const pagina = await contexto.newPage()
   pagina.setDefaultTimeout(5000)
   const nome = `${w}x${h}${iphone ? ' sem tela cheia' : ''}`

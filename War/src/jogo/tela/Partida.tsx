@@ -9,6 +9,8 @@ import { atual, cabemEm, dele, faltaColocar, jogador, MAO, nomeDaCor, objetivoAt
 import { porQueNao } from '../motor/porQueNao'
 import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
 import { nomeDaCarta } from '../professor/diario'
+import { gravar, ler } from '../../comum/guardar'
+import { PrimeiraVez, SlidePorCima } from './Professor'
 import { Gaveta, type Aba } from './Gaveta'
 import { Etiquetas, Relevo, Seta } from './Cena'
 import { Alvo, APAGADA, Avatar, Caderno, Leque, Marcha, Mira, Mostrador, Peca, Soldados, VIVA } from './Peca'
@@ -32,7 +34,9 @@ const ladoDoCartao = (ids: string[]) =>
 
 export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void }) {
   const [ritmo, setRitmo] = useState<Ritmo>('normal')
-  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular, jogada } = usePartida(inicial, ritmo)
+  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular, jogada, aulas = [], fecharAulas } = usePartida(inicial, ritmo)
+  const [professor, setProfessor] = useState(() => ler('professor') !== 'nao')
+  const [slide, setSlide] = useState<string | null>(null)
   const eu = quemSou(e)
   const fora = !jogador(e, eu).vivo
   const minha = minhaVez(e) && e.fase !== 'fim'
@@ -95,6 +99,10 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     setAviso(r)
     return null
   }
+
+  /** + no máximo: o motor diz por que não cabe mais. − no mínimo: é só cancelar. */
+  const noLimite = (acao: (quantidade: number) => Acao, max: number) => (qual: 'min' | 'max') =>
+    setAviso(qual === 'max' ? porQueNao(e, acao(max + 1)) : { codigo: 'DE-1', texto: 'O mínimo é 1. Se não quiser, cancele.' })
 
   // Tocar no mapa
   const c = (id: string) => e.casas[id]
@@ -431,12 +439,23 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
             setQuantos(c(de).exercitos - 1)
             setGaveta(null)
           }}
+          professor={professor}
+          mudarProfessor={(liga) => {
+            setProfessor(liga)
+            gravar('professor', liga ? 'sim' : 'nao')
+          }}
+          verGuia={setSlide}
+          irPara={setGaveta}
           sair={sair}
           fechar={() => setGaveta(null)}
         />
       )}
 
+      {professor && aulas.length > 0 && (minha || fora) && !rolando && <PrimeiraVez key={aulas.join()} ids={aulas} verGuia={setSlide} fechar={fecharAulas} />}
+
       {e.vencedor && !viFim && <Fim estado={e} eu={eu} ver={() => setViFim(true)} sair={sair} />}
+
+      {slide && <SlidePorCima id={slide} fechar={() => setSlide(null)} />}
     </div>
   )
 
@@ -469,7 +488,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
         <>
           {ultimo && <Resultado ultimo={ultimo} face={face} />}
           <h3>{O_(para)} é sua conquista!</h3>
-          <Contador nome={`Quantos entram? Até ${max}`} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} />
+          <Contador nome={`Quantos entram? Até ${max}`} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} noLimite={(q) => tentar({ tipo: 'moverConquista', quantidade: q === 'min' ? 0 : max + 1 })} />
           <button className="forte" onClick={() => tentar({ tipo: 'moverConquista', quantidade: Math.min(quantos, max) })}>
             Mover
           </button>
@@ -499,7 +518,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           <h3>
             {nome(origem)} → {nome(alvo)}
           </h3>
-          <Contador nome="Quantos vão" valor={quantos} min={1} max={max} mudar={setQuantos} />
+          <Contador nome="Quantos vão" valor={quantos} min={1} max={max} mudar={setQuantos} noLimite={noLimite((quantidade) => ({ tipo: 'transportar', cartas: levar, de: origem, para: alvo, quantidade }), max)} />
           <div className="lado-a-lado">
             <button className="forte" onClick={() => tentar({ tipo: 'transportar', cartas: levar, de: origem, para: alvo, quantidade: quantos }) && limpar()}>
               Transportar
@@ -535,7 +554,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
             <h3>
               {nome(alvo)}, com {c(alvo).exercitos}
             </h3>
-            <Contador nome={`Aviões, da base (${base})`} valor={n} min={1} max={base} mudar={setQuantos} />
+            <Contador nome={`Aviões, da base (${base})`} valor={n} min={1} max={base} mudar={setQuantos} noLimite={noLimite((avioes) => ({ tipo: 'bombardear', alvo, avioes }), base)} />
             <p className="dica">Tira {estragoMedio(n, c(alvo).exercitos).toFixed(1).replace('.', ',')} em média. Sempre sobra 1.</p>
             <div className="lado-a-lado">
               <button className="forte" onClick={() => bombardear({ tipo: 'bombardear', alvo, avioes: n })}>
@@ -567,7 +586,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
                     <b>{por(chanceDeConquistar(noTerritorio, c(alvo).exercitos))}</b> de chance
                   </p>
                   {[1, 2, 3].map((n) => (
-                    <button key={n} aria-pressed={n === Math.min(quantos, max)} disabled={n > max} onClick={() => setQuantos(n)}>
+                    <button key={n} aria-pressed={n === Math.min(quantos, max)} aria-disabled={n > max} onClick={() => (n > max ? setAviso(porQueNao(e, { tipo: 'atacar', de: origem, para: alvo, dados: n })) : setQuantos(n))}>
                       {n}
                     </button>
                   ))}
@@ -612,7 +631,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           <h3>
             {nome(origem)} → {nome(alvo)}
           </h3>
-          <Contador nome={a.tipo === 'voar' ? 'Voando, de Centro para Centro' : 'Quantos andam'} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} />
+          <Contador nome={a.tipo === 'voar' ? 'Voando, de Centro para Centro' : 'Quantos andam'} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} noLimite={noLimite((q) => mover(origem, alvo, q), max)} />
           <div className="lado-a-lado">
             <button className="forte" onClick={() => tentar(a) && limpar()}>
               {a.tipo === 'voar' ? 'Voar' : 'Mover'}

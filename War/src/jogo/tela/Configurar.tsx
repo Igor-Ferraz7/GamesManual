@@ -56,9 +56,10 @@ export function Configurar({ comecar, continuar, rodada }: Props) {
   const jogar = () => {
     const cor = cores.find((c) => lugares[c.id] === 'voce')!.id
     const mesa = cores.filter((c) => lugares[c.id] === 'bot').map((c) => ({ cor: c.id, humano: false }))
-    // Você entra em qualquer lugar da mesa.
-    mesa.splice(Math.floor(Math.random() * quantos), 0, { cor, humano: true })
-    comecar({ jogadores: mesa, opcoes, semente: semente ? Number(semente) : Math.floor(Math.random() * 1e6) })
+    const sorteio = semente ? Number(semente) : Math.floor(Math.random() * 1e6)
+    // Você entra em qualquer lugar da mesa, e a mesma semente repete o lugar.
+    mesa.splice(sorteio % quantos, 0, { cor, humano: true })
+    comecar({ jogadores: mesa, opcoes, semente: sorteio })
   }
 
   return (

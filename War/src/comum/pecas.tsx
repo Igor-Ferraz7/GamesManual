@@ -8,6 +8,7 @@ export function Contador({
   max,
   mudar,
   cor,
+  noLimite,
 }: {
   nome: string
   valor: number
@@ -15,18 +16,20 @@ export function Contador({
   max: number
   mudar: (v: number) => void
   cor?: string
+  /** Tocou em − ou + no limite: hora de explicar por quê. Sem isto, o botão só apaga. */
+  noLimite?: (qual: 'min' | 'max') => void
 }) {
   return (
     <div className="contador" role="group" aria-label={nome}>
       <span>{nome}</span>
       <div>
-        <button aria-label={`Menos: ${nome}`} disabled={valor <= min} onClick={() => mudar(valor - 1)}>
+        <button aria-label={`Menos: ${nome}`} disabled={valor <= min && !noLimite} aria-disabled={valor <= min} onClick={() => (valor <= min ? noLimite?.('min') : mudar(valor - 1))}>
           −
         </button>
         <output style={{ background: cor }} data-claro={cor === AMARELO}>
           {valor}
         </output>
-        <button aria-label={`Mais: ${nome}`} disabled={valor >= max} onClick={() => mudar(valor + 1)}>
+        <button aria-label={`Mais: ${nome}`} disabled={valor >= max && !noLimite} aria-disabled={valor >= max} onClick={() => (valor >= max ? noLimite?.('max') : mudar(valor + 1))}>
           +
         </button>
       </div>

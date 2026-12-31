@@ -6,8 +6,16 @@ import { atual, criarPartida, type Config } from '../motor/estado'
 import { porQueNao } from '../motor/porQueNao'
 import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
 import { contar, type Linha } from '../professor/diario'
+import { mecanicasEm } from '../professor/licoes'
 
-export type Partida = { estado: Estado; diario: Linha[] }
+export type Partida = {
+  estado: Estado
+  diario: Linha[]
+  /** Mecânicas que acabaram de aparecer pela primeira vez, esperando o cartão do professor. */
+  aulas?: string[]
+  /** Situação do laboratório: não é guardada e pode desfazer tudo. */
+  cenario?: string
+}
 const LINHAS = 400
 
 export type Ritmo = 'normal' | 'rapido'
@@ -21,12 +29,32 @@ const lugar = (a: Acao | null) => a && [a.tipo, 'de' in a && a.de, 'para' in a &
 export const eu = (e: Estado) => e.jogadores.find((j) => j.humano)!.cor
 export const minhaVez = (e: Estado) => atual(e).humano
 
-const somar = (diario: Linha[], eventos: Evento[], cor: string) =>
-  [...diario, ...eventos.flatMap((x) => contar(x, cor) ?? [])].slice(-LINHAS)
+export function mecanicasVistas(): string[] {
+  try {
+    const v = JSON.parse(ler('vistas') ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+/** Soma ao diário e separa o que apareceu pela primeira vez neste aparelho. */
+function seguir(antes: Partida, estado: Estado, eventos: Evento[]): Partida {
+  const cor = eu(estado)
+  const vistas = mecanicasVistas()
+  const novas = mecanicasEm(eventos, cor, estado).filter((id) => !vistas.includes(id) && !antes.aulas?.includes(id))
+  if (novas.length) gravar('vistas', JSON.stringify([...vistas, ...novas]))
+  return {
+    ...antes,
+    estado,
+    diario: [...antes.diario, ...eventos.flatMap((x) => contar(x, cor) ?? [])].slice(-LINHAS),
+    aulas: [...(antes.aulas ?? []), ...novas],
+  }
+}
 
 export function novaPartida(c: Config): Partida {
   const { estado, eventos } = criarPartida(c)
-  return { estado, diario: somar([], eventos, eu(estado)) }
+  return seguir({ estado, diario: [] }, estado, eventos)
 }
 
 /** A última partida, se for desta versão. Dado estranho no aparelho não pode travar o jogo. */
@@ -39,13 +67,17 @@ export function partidaSalva(): Partida | null {
   }
 }
 
+function guardar(p: Partida) {
+  if (!p.cenario) gravar('partida', p.estado.fase === 'fim' ? '' : JSON.stringify(p))
+}
+
 /** A partida em andamento: aplica ações, guarda no aparelho e joga pelos bots. */
 export function usePartida(inicial: Partida, ritmo: Ritmo) {
   const [p, setP] = useState(inicial)
   const viva = useRef(inicial)
   /** A última ação de bot, para mostrar no mapa. */
   const [jogada, setJogada] = useState<Acao | null>(null)
-  /** Só para desfazer ao colocar exércitos, antes de qualquer dado. */
+  /** Na partida, só desfaz exércitos colocados, antes de qualquer dado. No laboratório, desfaz tudo. */
   const passado = useRef<Partida[]>([])
 
   /** Quantas ações o bot já fez nesta vez, e a última. */
@@ -54,42 +86,56 @@ export function usePartida(inicial: Partida, ritmo: Ritmo) {
   const trocar = (nova: Partida) => {
     viva.current = nova
     setP(nova)
-    gravar('partida', nova.estado.fase === 'fim' ? '' : JSON.stringify(nova))
+    guardar(nova)
   }
 
   // Já começa guardada: recarregar antes da primeira jogada não perde a partida.
-  useEffect(() => gravar('partida', JSON.stringify(viva.current)), [])
+  useEffect(() => guardar(viva.current), [])
 
   const fazer = useCallback((a: Acao): Evento[] | Nao => {
     const antes = viva.current
     const erro = porQueNao(antes.estado, a)
     if (erro) return erro
     const { estado, eventos } = aplicar(antes.estado, a)
-    passado.current = a.tipo === 'colocar' && estado.fase === 'receber' ? [...passado.current, antes] : []
+    if (antes.cenario) minhaVez(antes.estado) && passado.current.push(antes)
+    else passado.current = a.tipo === 'colocar' && estado.fase === 'receber' ? [...passado.current, antes] : []
     setJogada(minhaVez(antes.estado) ? null : a)
-    trocar({ estado, diario: somar(antes.diario, eventos, eu(estado)) })
+    trocar(seguir(antes, estado, eventos))
     return eventos
   }, [])
 
   const desfazer = useCallback(() => {
     const antes = passado.current.pop()
-    if (antes) trocar(antes)
+    if (!antes) return
+    doBot.current = { feitas: 0, ultima: null }
+    setJogada(null)
+    trocar({ ...antes, aulas: [] })
   }, [])
+
+  const recomecar = useCallback(() => {
+    passado.current = []
+    doBot.current = { feitas: 0, ultima: null }
+    setJogada(null)
+    trocar(inicial)
+  }, [inicial])
+
+  const fecharAulas = useCallback(() => trocar({ ...viva.current, aulas: [] }), [])
 
   /** Joga tudo dos bots de uma vez. O diário fica completo. */
   const pular = useCallback(() => {
-    let { estado, diario } = viva.current
-    const cor = eu(estado)
+    const antes = viva.current
+    let { estado } = antes
+    const eventos: Evento[] = []
     let { feitas } = doBot.current
     for (let i = 0; i < 50000 && estado.fase !== 'fim' && !minhaVez(estado); i++) {
       const r = aplicar(estado, decidir(estado, feitas))
       feitas = r.estado.vez === estado.vez ? feitas + 1 : 0
       estado = r.estado
-      diario = somar(diario, r.eventos, cor)
+      eventos.push(...r.eventos)
     }
     doBot.current = { feitas: 0, ultima: null }
     setJogada(null)
-    trocar({ estado, diario })
+    trocar(seguir(antes, estado, eventos))
   }, [])
 
   useEffect(() => {
@@ -108,5 +154,5 @@ export function usePartida(inicial: Partida, ritmo: Ritmo) {
     return () => clearTimeout(t)
   }, [p, ritmo])
 
-  return { ...p, jogada, fazer, desfazer, pular, podeDesfazer: passado.current.length > 0 }
+  return { ...p, jogada, fazer, desfazer, recomecar, fecharAulas, pular, podeDesfazer: passado.current.length > 0 }
 }

@@ -9,10 +9,12 @@ import { valorDasCartas } from '../motor/porQueNao'
 import type { Acao, Estado } from '../motor/tipos'
 import { nomeDaCarta, type Linha } from '../professor/diario'
 import { Avatar, VIVA } from './Peca'
-import type { Ritmo } from './usePartida'
+import { Explicacao, Vistas } from './Professor'
+import { MECANICAS, licaoDoCodigo } from '../professor/licoes'
+import { mecanicasVistas, type Ritmo } from './usePartida'
 
-export type Aba = 'cartas' | 'objetivo' | 'diario' | 'mesa'
-const TITULO: Record<Aba, string> = { cartas: 'Minhas cartas', objetivo: 'Meu objetivo', diario: 'Diário', mesa: 'Partida' }
+export type Aba = 'cartas' | 'objetivo' | 'diario' | 'mesa' | 'vistas'
+const TITULO: Record<Aba, string> = { cartas: 'Minhas cartas', objetivo: 'Meu objetivo', diario: 'Diário', mesa: 'Partida', vistas: 'Mecânicas vistas' }
 
 type Props = {
   aba: Aba
@@ -23,6 +25,10 @@ type Props = {
   mudarRitmo: (r: Ritmo) => void
   fazer: (a: Acao) => void
   transportar: (cartas: [string, string], de: string, para: string) => void
+  professor: boolean
+  mudarProfessor: (liga: boolean) => void
+  verGuia: (slide: string) => void
+  irPara: (aba: Aba) => void
   sair: () => void
   fechar: () => void
 }
@@ -41,6 +47,7 @@ export function Gaveta(p: Props) {
         {p.aba === 'objetivo' && <Objetivo {...p} />}
         {p.aba === 'diario' && <Diario {...p} />}
         {p.aba === 'mesa' && <Mesa {...p} />}
+        {p.aba === 'vistas' && <Vistas verGuia={p.verGuia} />}
       </div>
     </aside>
   )
@@ -191,23 +198,32 @@ function Objetivo({ estado, eu }: Props) {
   )
 }
 
-function Diario({ diario }: Props) {
+/** Tocar na linha explica a regra dela. */
+function Diario({ diario, verGuia }: Props) {
+  const [aberta, setAberta] = useState<number | null>(null)
   return (
     <ol className="diario">
       {diario
         .slice(-150)
         .reverse()
-        .map((l, i) => (
-          <li key={diario.length - i} data-destaque={l.destaque}>
-            <i style={{ background: l.cor ? VIVA[l.cor] : 'transparent' }} />
-            {l.texto}
-          </li>
-        ))}
+        .map((l, i) => {
+          const n = diario.length - i
+          const regra = licaoDoCodigo(l.codigo)
+          return (
+            <li key={n} data-destaque={l.destaque}>
+              <i style={{ background: l.cor ? VIVA[l.cor] : 'transparent' }} />
+              <button aria-expanded={aberta === n} onClick={() => setAberta(aberta === n ? null : n)}>
+                {l.texto}
+              </button>
+              {aberta === n && regra && <Explicacao l={regra} verGuia={verGuia} />}
+            </li>
+          )
+        })}
     </ol>
   )
 }
 
-function Mesa({ estado, eu, ritmo, mudarRitmo, sair }: Props) {
+function Mesa({ estado, eu, ritmo, mudarRitmo, professor, mudarProfessor, irPara, sair }: Props) {
   const cheia = useTelaCheia()
   return (
     <>
@@ -229,6 +245,12 @@ function Mesa({ estado, eu, ritmo, mudarRitmo, sair }: Props) {
           )
         })}
       </ul>
+      <button className="discreto" onClick={() => irPara('vistas')}>
+        Mecânicas vistas: {mecanicasVistas().length} de {MECANICAS.length}
+      </button>
+      <button className="discreto" aria-pressed={professor} onClick={() => mudarProfessor(!professor)}>
+        Professor: {professor ? 'ligado' : 'desligado'}
+      </button>
       <button className="discreto" onClick={() => mudarRitmo(ritmo === 'normal' ? 'rapido' : 'normal')}>
         Bots: {ritmo === 'normal' ? 'velocidade normal' : 'rápidos'}
       </button>

@@ -290,7 +290,7 @@ async function ateOFim(w, h, semente) {
     if (!e.jogadores[e.vez].humano) {
       if (!olhou && e.etapa === 'volta2') {
         olhou = true
-        for (let k = 0; k < 25 && !setas; k++) {
+        for (let k = 0; k < 50 && !setas; k++) {
           await espera(200)
           setas = await pagina.locator('.seta').count()
           if (setas) await u.foto(`jogo-${w}x${h}-bot-atacando`)
@@ -328,6 +328,78 @@ async function ateOFim(w, h, semente) {
   await u.foto(`jogo-${w}x${h}-fim-de-partida`)
   await u.fechar()
   return new Set(['partida inteira'])
+}
+
+/** O professor: cartão da primeira vez, página do guia por cima, linha do diário, lista do que já aconteceu. */
+async function professor(w, h) {
+  const u = await abrir(w, h, { hash: 'jogar/', professor: true })
+  const { pagina } = u
+  const botao = (name, exact = true) => pagina.getByRole('button', { name, exact })
+  const foto = (n) => u.foto(`jogo-${w}x${h}-professor-${n}`)
+  const estado = () => pagina.evaluate(() => JSON.parse(localStorage.getItem('war2:partida') || 'null')?.estado)
+  const aula = pagina.getByRole('dialog', { name: 'Primeira vez' })
+  await pagina.getByText('Regras que mudam conforme a edição').click()
+  await pagina.getByLabel('Semente').fill('7')
+  await botao('Começar').click()
+  await pagina.locator('.mapa svg > g').waitFor()
+  for (let i = 0; i < 30 && !(await aula.count()); i++) {
+    await botao('Pular').click({ timeout: 500 }).catch(() => {})
+    await espera(60)
+  }
+  await u.certo('primeira vez aparece', () => aula.count(), 1)
+  await foto('1a-vez')
+  await espera(400)
+  await botao('Ver no guia').click()
+  await u.certo('abre a página certa', () => pagina.locator('[data-slide]').getAttribute('data-slide'), 'rodada1')
+  await espera(200)
+  await foto('guia')
+  await botao('Voltar ao jogo').click()
+  let paginas = 1
+  while (await botao('Próxima').count()) {
+    await botao('Próxima').click()
+    paginas++
+  }
+  await u.certo(`uma página por novidade (${paginas})`, paginas >= 3, true)
+  await botao('Entendi').click()
+  await u.certo('fecha', () => aula.count(), 0)
+  // Diário explica
+  await botao('Diário').click()
+  await pagina.locator('.diario button').filter({ hasText: '÷ 2' }).first().click()
+  await u.certo('linha explica a regra', () => pagina.locator('.diario .explicacao').innerText().then((t) => /divida por 2/.test(t)), true)
+  await foto('diario')
+  await pagina.locator('.diario .explicacao button').click()
+  await u.certo('linha abre o guia', () => pagina.locator('[data-slide]').getAttribute('data-slide'), 'ex-terr')
+  await botao('Voltar ao jogo').click()
+  // Mecânicas vistas
+  await botao('Partida').click()
+  await botao(/^Mecânicas vistas/, false).click()
+  await u.certo('lista marca as vistas', () => pagina.locator('.vistas [data-ok="true"]').count(), paginas)
+  await foto('vistas')
+  await botao('Fechar').click()
+  // Limites explicam: dados demais
+  const e = await estado()
+  const eu = e.jogadores.find((j) => j.humano).cor
+  await pagina.evaluate((eu) => {
+    const p = JSON.parse(localStorage.getItem('war2:partida'))
+    Object.assign(p.estado, { fase: 'atacar', etapa: 'normal', aColocar: { livre: 0, continentes: {}, centros: {} } })
+    p.estado.casas.argentina = { dono: eu, exercitos: 3, andaram: 0, voaram: 0 }
+    p.estado.casas.brasil = { dono: p.estado.jogadores.find((j) => !j.humano).cor, exercitos: 2, andaram: 0, voaram: 0 }
+    localStorage.setItem('war2:partida', JSON.stringify(p))
+  }, eu)
+  await pagina.reload()
+  await botao(/^Continuar a partida/, false).click()
+  await pagina.locator('.mapa svg > g').waitFor()
+  await espera(200)
+  await tocarNo(u, 'argentina', true)
+  await espera(400)
+  await tocarNo(u, 'brasil', true)
+  await pagina.locator('.quantos-dados button').nth(2).click({ force: true })
+  await u.certo('3º dado explica', () => pagina.locator('.por-que-nao').innerText().then((t) => /pode atacar com até 2/.test(t)), true)
+  await botao('Atacar 1 vez').click()
+  await u.certo('primeiro ataque ensina os dados', () => aula.innerText().then((t) => /Como ler os dados/i.test(t)), true)
+  await foto('dados')
+  await u.fechar()
+  return new Set(['professor'])
 }
 
 /** Caminhos que uma partida comum quase não visita. O estado guardado é mexido para chegar lá logo. */
@@ -475,6 +547,8 @@ const cenas = [
   juntar(() => cantos(844, 390)),
   juntar(() => partida(1366, 768, false, { semente: '11', rodadas: 2 })),
   juntar(() => ateOFim(844, 390, '4')),
+  juntar(() => professor(740, 360)),
+  juntar(() => professor(390, 844)),
 ]
 // Um número depois do endereço roda só aquela partida.
 const so = process.argv[3]
