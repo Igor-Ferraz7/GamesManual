@@ -1,0 +1,694 @@
+[
+ {
+  "a": "alasca",
+  "b": "mackenzie",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "alasca",
+  "b": "vancouver",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mackenzie",
+  "b": "vancouver",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mackenzie",
+  "b": "ottawa",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "vancouver",
+  "b": "ottawa",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "vancouver",
+  "b": "california",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "ottawa",
+  "b": "labrador",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "ottawa",
+  "b": "novayork",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "ottawa",
+  "b": "california",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "labrador",
+  "b": "novayork",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "california",
+  "b": "novayork",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "california",
+  "b": "mexico",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "novayork",
+  "b": "mexico",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mexico",
+  "b": "venezuela",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "venezuela",
+  "b": "peru",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "venezuela",
+  "b": "brasil",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "peru",
+  "b": "brasil",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "peru",
+  "b": "argentina",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "brasil",
+  "b": "argentina",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "argelia",
+  "b": "egito",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "argelia",
+  "b": "sudao",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "argelia",
+  "b": "congo",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "egito",
+  "b": "sudao",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "sudao",
+  "b": "congo",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "sudao",
+  "b": "africadosul",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "congo",
+  "b": "africadosul",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "egito",
+  "b": "orientemedio",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "franca",
+  "b": "alemanha",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "franca",
+  "b": "polonia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "alemanha",
+  "b": "polonia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "suecia",
+  "b": "moscou",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "polonia",
+  "b": "moscou",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "polonia",
+  "b": "orientemedio",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "moscou",
+  "b": "omsk",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "moscou",
+  "b": "aral",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "moscou",
+  "b": "orientemedio",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "orientemedio",
+  "b": "aral",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "orientemedio",
+  "b": "india",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "aral",
+  "b": "omsk",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "aral",
+  "b": "china",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "aral",
+  "b": "india",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "omsk",
+  "b": "dudinka",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "omsk",
+  "b": "mongolia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": true
+ },
+ {
+  "a": "omsk",
+  "b": "china",
+  "tipo": "terra",
+  "conferirNoTabuleiro": true
+ },
+ {
+  "a": "dudinka",
+  "b": "siberia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "dudinka",
+  "b": "tchita",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "dudinka",
+  "b": "mongolia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "siberia",
+  "b": "tchita",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "siberia",
+  "b": "vladivostok",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "tchita",
+  "b": "mongolia",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "tchita",
+  "b": "china",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "tchita",
+  "b": "vladivostok",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mongolia",
+  "b": "china",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "china",
+  "b": "india",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "china",
+  "b": "vietna",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "china",
+  "b": "vladivostok",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "india",
+  "b": "vietna",
+  "tipo": "terra",
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mackenzie",
+  "b": "groenlandia",
+  "tipo": "mar",
+  "de": [
+   -259.2,
+   -261.8
+  ],
+  "ate": [
+   -225.9,
+   -264.1
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "labrador",
+  "b": "groenlandia",
+  "tipo": "mar",
+  "de": [
+   -252.7,
+   -224.2
+  ],
+  "ate": [
+   -204.3,
+   -243.8
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "groenlandia",
+  "b": "islandia",
+  "tipo": "mar",
+  "de": [
+   -164.3,
+   -270.8
+  ],
+  "ate": [
+   -138.2,
+   -265.5
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "islandia",
+  "b": "inglaterra",
+  "tipo": "mar",
+  "de": [
+   -126.0,
+   -261.4
+  ],
+  "ate": [
+   -81.9,
+   -240.3
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "islandia",
+  "b": "suecia",
+  "tipo": "mar",
+  "de": [
+   -109.7,
+   -269.7
+  ],
+  "ate": [
+   -13.6,
+   -275.9
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "inglaterra",
+  "b": "suecia",
+  "tipo": "mar",
+  "de": [
+   -70.8,
+   -235.9
+  ],
+  "ate": [
+   -31.9,
+   -256.6
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "inglaterra",
+  "b": "franca",
+  "tipo": "mar",
+  "de": [
+   -78.1,
+   -192.7
+  ],
+  "ate": [
+   -73.2,
+   -177.8
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "suecia",
+  "b": "alemanha",
+  "tipo": "mar",
+  "de": [
+   -24.9,
+   -249.2
+  ],
+  "ate": [
+   -19.0,
+   -221.2
+  ],
+  "conferirNoTabuleiro": true
+ },
+ {
+  "a": "franca",
+  "b": "argelia",
+  "tipo": "mar",
+  "de": [
+   -66.9,
+   -115.6
+  ],
+  "ate": [
+   -64.2,
+   -102.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "franca",
+  "b": "egito",
+  "tipo": "mar",
+  "de": [
+   16.5,
+   -112.2
+  ],
+  "ate": [
+   16.3,
+   -85.0
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "polonia",
+  "b": "egito",
+  "tipo": "mar",
+  "de": [
+   51.6,
+   -111.4
+  ],
+  "ate": [
+   53.7,
+   -86.6
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "novayork",
+  "b": "cuba",
+  "tipo": "mar",
+  "de": [
+   -321.2,
+   -94.7
+  ],
+  "ate": [
+   -318.4,
+   -80.2
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "mexico",
+  "b": "cuba",
+  "tipo": "mar",
+  "de": [
+   -346.6,
+   -72.9
+  ],
+  "ate": [
+   -330.3,
+   -79.5
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "brasil",
+  "b": "argelia",
+  "tipo": "mar",
+  "de": [
+   -162.9,
+   21.7
+  ],
+  "ate": [
+   -98.6,
+   -33.3
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "sudao",
+  "b": "madagascar",
+  "tipo": "mar",
+  "de": [
+   103.0,
+   16.8
+  ],
+  "ate": [
+   133.2,
+   47.5
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "africadosul",
+  "b": "madagascar",
+  "tipo": "mar",
+  "de": [
+   93.2,
+   64.0
+  ],
+  "ate": [
+   117.6,
+   69.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "china",
+  "b": "japao",
+  "tipo": "mar",
+  "de": [
+   406.7,
+   -131.3
+  ],
+  "ate": [
+   425.9,
+   -125.0
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "vladivostok",
+  "b": "japao",
+  "tipo": "mar",
+  "de": [
+   437.0,
+   -170.3
+  ],
+  "ate": [
+   455.9,
+   -161.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "india",
+  "b": "sumatra",
+  "tipo": "mar",
+  "de": [
+   242.0,
+   -50.2
+  ],
+  "ate": [
+   297.9,
+   -16.0
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "vietna",
+  "b": "borneu",
+  "tipo": "mar",
+  "de": [
+   335.1,
+   -37.8
+  ],
+  "ate": [
+   349.1,
+   -7.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "sumatra",
+  "b": "australia",
+  "tipo": "mar",
+  "de": [
+   352.6,
+   27.6
+  ],
+  "ate": [
+   373.5,
+   70.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "borneu",
+  "b": "australia",
+  "tipo": "mar",
+  "de": [
+   366.5,
+   10.5
+  ],
+  "ate": [
+   401.4,
+   52.0
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "borneu",
+  "b": "novaguine",
+  "tipo": "mar",
+  "de": [
+   390.3,
+   3.5
+  ],
+  "ate": [
+   424.1,
+   6.3
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "novaguine",
+  "b": "australia",
+  "tipo": "mar",
+  "de": [
+   459.4,
+   30.1
+  ],
+  "ate": [
+   459.4,
+   40.7
+  ],
+  "conferirNoTabuleiro": false
+ },
+ {
+  "a": "alasca",
+  "b": "vladivostok",
+  "tipo": "volta",
+  "de": [
+   -619.6,
+   -256.9
+  ],
+  "ate": [
+   624.8,
+   -259.8
+  ],
+  "conferirNoTabuleiro": false
+ }
+]

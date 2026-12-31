@@ -1,0 +1,38 @@
+[
+ {
+  "id": "azul",
+  "nome": "Azul",
+  "ficha": "#2473DB",
+  "territorio": "#7FB0EE"
+ },
+ {
+  "id": "vermelho",
+  "nome": "Vermelho",
+  "ficha": "#D8342C",
+  "territorio": "#EC8E88"
+ },
+ {
+  "id": "branco",
+  "nome": "Branco",
+  "ficha": "#F3F4F1",
+  "territorio": "#FBFBF8"
+ },
+ {
+  "id": "preto",
+  "nome": "Preto",
+  "ficha": "#2B2F34",
+  "territorio": "#7C858C"
+ },
+ {
+  "id": "verde",
+  "nome": "Verde",
+  "ficha": "#2F9E4B",
+  "territorio": "#86CB97"
+ },
+ {
+  "id": "amarelo",
+  "nome": "Amarelo",
+  "ficha": "#F7C51E",
+  "territorio": "#F9DD78"
+ }
+]

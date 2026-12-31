@@ -1,0 +1,20 @@
+.moldura {
+  position: fixed;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.caixa {
+  flex: none;
+  overflow: hidden;
+}
+
+.palco {
+  transform-origin: 0 0;
+}

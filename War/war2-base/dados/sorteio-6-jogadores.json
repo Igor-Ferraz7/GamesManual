@@ -1,0 +1,69 @@
+{
+ "ordem": [
+  "azul",
+  "vermelho",
+  "branco",
+  "preto",
+  "verde",
+  "amarelo"
+ ],
+ "ultimoAJogar": "amarelo",
+ "territorios": {
+  "azul": [
+   "brasil",
+   "africadosul",
+   "vietna",
+   "peru",
+   "novaguine",
+   "sumatra",
+   "argelia"
+  ],
+  "amarelo": [
+   "japao",
+   "alemanha",
+   "argentina",
+   "california",
+   "sudao",
+   "mongolia",
+   "tchita",
+   "vancouver"
+  ],
+  "preto": [
+   "ottawa",
+   "moscou",
+   "franca",
+   "mackenzie",
+   "dudinka",
+   "mexico",
+   "venezuela"
+  ],
+  "verde": [
+   "australia",
+   "inglaterra",
+   "labrador",
+   "india",
+   "suecia",
+   "omsk",
+   "congo"
+  ],
+  "vermelho": [
+   "orientemedio",
+   "novayork",
+   "borneu",
+   "madagascar",
+   "vladivostok",
+   "alasca",
+   "islandia"
+  ],
+  "branco": [
+   "china",
+   "egito",
+   "siberia",
+   "aral",
+   "groenlandia",
+   "polonia",
+   "cuba"
+  ]
+ },
+ "exercitosIniciais": "2 em cada Centro, 1 nos demais"
+}

@@ -1,0 +1,8 @@
+/* As fontes dos slides ficam no documento: @font-face não funciona dentro do Shadow DOM. */
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(../../war2-base/slides/fontes/barlow-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(../../war2-base/slides/fontes/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(../../war2-base/slides/fontes/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:800;font-display:swap;src:url(../../war2-base/slides/fontes/barlow-semi-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Extra Condensed';font-weight:700;font-display:swap;src:url(../../war2-base/slides/fontes/saira-extra-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Extra Condensed';font-weight:800;font-display:swap;src:url(../../war2-base/slides/fontes/saira-extra-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Saira Stencil One';font-weight:400;font-display:swap;src:url(../../war2-base/slides/fontes/saira-stencil-one-latin-400-normal.woff2) format('woff2')}

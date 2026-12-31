@@ -1,0 +1,465 @@
+[
+ {
+  "id": "c01",
+  "tipo": "territorio",
+  "territorios": [
+   "novayork"
+  ],
+  "centro": "novayork"
+ },
+ {
+  "id": "c02",
+  "tipo": "territorio",
+  "territorios": [
+   "ottawa",
+   "labrador",
+   "mackenzie"
+  ],
+  "centro": "ottawa"
+ },
+ {
+  "id": "c03",
+  "tipo": "territorio",
+  "territorios": [
+   "brasil"
+  ],
+  "centro": "brasil"
+ },
+ {
+  "id": "c04",
+  "tipo": "territorio",
+  "territorios": [
+   "inglaterra",
+   "franca"
+  ],
+  "centro": "inglaterra"
+ },
+ {
+  "id": "c05",
+  "tipo": "territorio",
+  "territorios": [
+   "alemanha",
+   "polonia"
+  ],
+  "centro": "alemanha"
+ },
+ {
+  "id": "c06",
+  "tipo": "territorio",
+  "territorios": [
+   "moscou"
+  ],
+  "centro": "moscou"
+ },
+ {
+  "id": "c07",
+  "tipo": "territorio",
+  "territorios": [
+   "egito"
+  ],
+  "centro": "egito"
+ },
+ {
+  "id": "c08",
+  "tipo": "territorio",
+  "territorios": [
+   "africadosul"
+  ],
+  "centro": "africadosul"
+ },
+ {
+  "id": "c09",
+  "tipo": "territorio",
+  "territorios": [
+   "orientemedio"
+  ],
+  "centro": "orientemedio"
+ },
+ {
+  "id": "c10",
+  "tipo": "territorio",
+  "territorios": [
+   "china"
+  ],
+  "centro": "china"
+ },
+ {
+  "id": "c11",
+  "tipo": "territorio",
+  "territorios": [
+   "japao"
+  ],
+  "centro": "japao"
+ },
+ {
+  "id": "c12",
+  "tipo": "territorio",
+  "territorios": [
+   "australia",
+   "novaguine"
+  ],
+  "centro": "australia"
+ },
+ {
+  "id": "c13",
+  "tipo": "territorio",
+  "territorios": [
+   "alasca"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c14",
+  "tipo": "territorio",
+  "territorios": [
+   "california",
+   "vancouver"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c15",
+  "tipo": "territorio",
+  "territorios": [
+   "groenlandia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c16",
+  "tipo": "territorio",
+  "territorios": [
+   "mexico",
+   "cuba"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c17",
+  "tipo": "territorio",
+  "territorios": [
+   "venezuela"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c18",
+  "tipo": "territorio",
+  "territorios": [
+   "peru",
+   "argentina"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c19",
+  "tipo": "territorio",
+  "territorios": [
+   "islandia",
+   "suecia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c20",
+  "tipo": "territorio",
+  "territorios": [
+   "argelia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c21",
+  "tipo": "territorio",
+  "territorios": [
+   "congo",
+   "sudao",
+   "madagascar"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c22",
+  "tipo": "territorio",
+  "territorios": [
+   "aral",
+   "omsk"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c23",
+  "tipo": "territorio",
+  "territorios": [
+   "dudinka",
+   "siberia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c24",
+  "tipo": "territorio",
+  "territorios": [
+   "mongolia",
+   "tchita"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c25",
+  "tipo": "territorio",
+  "territorios": [
+   "vladivostok"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c26",
+  "tipo": "territorio",
+  "territorios": [
+   "india",
+   "vietna"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c27",
+  "tipo": "territorio",
+  "territorios": [
+   "borneu",
+   "sumatra"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c28",
+  "tipo": "continente",
+  "continente": "AN",
+  "territorios": [
+   "alasca",
+   "mackenzie",
+   "groenlandia",
+   "vancouver",
+   "ottawa",
+   "labrador",
+   "california",
+   "novayork",
+   "mexico",
+   "cuba"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c29",
+  "tipo": "continente",
+  "continente": "AS",
+  "territorios": [
+   "venezuela",
+   "peru",
+   "brasil",
+   "argentina"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c30",
+  "tipo": "continente",
+  "continente": "EU",
+  "territorios": [
+   "islandia",
+   "inglaterra",
+   "suecia",
+   "moscou",
+   "alemanha",
+   "franca",
+   "polonia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c31",
+  "tipo": "continente",
+  "continente": "AF",
+  "territorios": [
+   "argelia",
+   "egito",
+   "sudao",
+   "congo",
+   "africadosul",
+   "madagascar"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c32",
+  "tipo": "continente",
+  "continente": "ASI",
+  "territorios": [
+   "orientemedio",
+   "aral",
+   "omsk",
+   "dudinka",
+   "siberia",
+   "tchita",
+   "vladivostok",
+   "mongolia",
+   "china",
+   "india",
+   "vietna",
+   "japao"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c33",
+  "tipo": "continente",
+  "continente": "OC",
+  "territorios": [
+   "sumatra",
+   "borneu",
+   "novaguine",
+   "australia"
+  ],
+  "centro": null
+ },
+ {
+  "id": "c34",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c35",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c36",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c37",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c38",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c39",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c40",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c41",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c42",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c43",
+  "tipo": "numero",
+  "valor": 2
+ },
+ {
+  "id": "c44",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c45",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c46",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c47",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c48",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c49",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c50",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c51",
+  "tipo": "numero",
+  "valor": 3
+ },
+ {
+  "id": "c52",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c53",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c54",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c55",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c56",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c57",
+  "tipo": "numero",
+  "valor": 4
+ },
+ {
+  "id": "c58",
+  "tipo": "numero",
+  "valor": 5
+ },
+ {
+  "id": "c59",
+  "tipo": "numero",
+  "valor": 5
+ },
+ {
+  "id": "c60",
+  "tipo": "numero",
+  "valor": 5
+ },
+ {
+  "id": "c61",
+  "tipo": "numero",
+  "valor": 5
+ }
+]

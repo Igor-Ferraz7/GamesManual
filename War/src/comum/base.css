@@ -1,0 +1,24 @@
+@import './fontes.css';
+
+:root {
+  --escuro: #0f2430;
+  --claro: #dce8eb;
+  --amarelo: #f5b81c;
+  --apagado: #bfd5db;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--escuro);
+  color: #fff;
+  font: 500 18px/1.3 'Barlow Semi Condensed', sans-serif;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 3px;
+}

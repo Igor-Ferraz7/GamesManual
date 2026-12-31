@@ -1,0 +1,56 @@
+[
+ {
+  "id": "AN",
+  "nome": "América do Norte",
+  "cor": "#EE8B34",
+  "territorios": 10,
+  "minimoMaioria": 6,
+  "bonusMaioria": 5,
+  "bonusInteiro": 7
+ },
+ {
+  "id": "AS",
+  "nome": "América do Sul",
+  "cor": "#5BAE48",
+  "territorios": 4,
+  "minimoMaioria": 3,
+  "bonusMaioria": 2,
+  "bonusInteiro": 3
+ },
+ {
+  "id": "EU",
+  "nome": "Europa",
+  "cor": "#4794DC",
+  "territorios": 7,
+  "minimoMaioria": 4,
+  "bonusMaioria": 5,
+  "bonusInteiro": 7
+ },
+ {
+  "id": "AF",
+  "nome": "África",
+  "cor": "#CF56A3",
+  "territorios": 6,
+  "minimoMaioria": 4,
+  "bonusMaioria": 3,
+  "bonusInteiro": 4
+ },
+ {
+  "id": "ASI",
+  "nome": "Ásia",
+  "cor": "#F2C53A",
+  "territorios": 12,
+  "minimoMaioria": 7,
+  "bonusMaioria": 7,
+  "bonusInteiro": 10
+ },
+ {
+  "id": "OC",
+  "nome": "Oceania",
+  "cor": "#E05745",
+  "territorios": 4,
+  "minimoMaioria": 3,
+  "bonusMaioria": 2,
+  "bonusInteiro": 3
+ }
+]

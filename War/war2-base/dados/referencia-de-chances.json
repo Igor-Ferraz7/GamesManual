@@ -1,0 +1,756 @@
+{
+ "uso": "Valores exatos calculados por enumeração. Use nos testes, com tolerância de 0,5 ponto percentual.",
+ "umaJogada": [
+  {
+   "ataque": 1,
+   "defesa": 1,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 1,
+     "prob": 0.41667
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 0,
+     "prob": 0.58333
+    }
+   ]
+  },
+  {
+   "ataque": 1,
+   "defesa": 2,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 1,
+     "prob": 0.25463
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 0,
+     "prob": 0.74537
+    }
+   ]
+  },
+  {
+   "ataque": 1,
+   "defesa": 3,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 1,
+     "prob": 0.17361
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 0,
+     "prob": 0.82639
+    }
+   ]
+  },
+  {
+   "ataque": 2,
+   "defesa": 1,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 1,
+     "prob": 0.5787
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 0,
+     "prob": 0.4213
+    }
+   ]
+  },
+  {
+   "ataque": 2,
+   "defesa": 2,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 2,
+     "prob": 0.22762
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 1,
+     "prob": 0.32407
+    },
+    {
+     "ataquePerde": 2,
+     "defesaPerde": 0,
+     "prob": 0.4483
+    }
+   ]
+  },
+  {
+   "ataque": 2,
+   "defesa": 3,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 2,
+     "prob": 0.1259
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 1,
+     "prob": 0.25476
+    },
+    {
+     "ataquePerde": 2,
+     "defesaPerde": 0,
+     "prob": 0.61934
+    }
+   ]
+  },
+  {
+   "ataque": 3,
+   "defesa": 1,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 1,
+     "prob": 0.65972
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 0,
+     "prob": 0.34028
+    }
+   ]
+  },
+  {
+   "ataque": 3,
+   "defesa": 2,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 2,
+     "prob": 0.37166
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 1,
+     "prob": 0.33578
+    },
+    {
+     "ataquePerde": 2,
+     "defesaPerde": 0,
+     "prob": 0.29257
+    }
+   ]
+  },
+  {
+   "ataque": 3,
+   "defesa": 3,
+   "resultados": [
+    {
+     "ataquePerde": 0,
+     "defesaPerde": 3,
+     "prob": 0.1376
+    },
+    {
+     "ataquePerde": 1,
+     "defesaPerde": 2,
+     "prob": 0.2147
+    },
+    {
+     "ataquePerde": 2,
+     "defesaPerde": 1,
+     "prob": 0.26466
+    },
+    {
+     "ataquePerde": 3,
+     "defesaPerde": 0,
+     "prob": 0.38304
+    }
+   ]
+  }
+ ],
+ "conquistarAtacandoAteOFim": [
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 1,
+   "prob": 0.41667
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 2,
+   "prob": 0.1061
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 3,
+   "prob": 0.01842
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 4,
+   "prob": 0.0032
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 5,
+   "prob": 0.00056
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 6,
+   "prob": 0.0001
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 8,
+   "prob": 0.0
+  },
+  {
+   "noTerritorioDeAtaque": 2,
+   "defesa": 10,
+   "prob": 0.0
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 1,
+   "prob": 0.75424
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 2,
+   "prob": 0.36265
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 3,
+   "prob": 0.12199
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 4,
+   "prob": 0.05035
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 5,
+   "prob": 0.01617
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 6,
+   "prob": 0.00648
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 8,
+   "prob": 0.00082
+  },
+  {
+   "noTerritorioDeAtaque": 3,
+   "defesa": 10,
+   "prob": 0.0001
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 1,
+   "prob": 0.91637
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 2,
+   "prob": 0.65595
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 3,
+   "prob": 0.32762
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 4,
+   "prob": 0.20883
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 5,
+   "prob": 0.1173
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 6,
+   "prob": 0.05604
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 8,
+   "prob": 0.01754
+  },
+  {
+   "noTerritorioDeAtaque": 4,
+   "defesa": 10,
+   "prob": 0.00461
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 1,
+   "prob": 0.97154
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 2,
+   "prob": 0.78545
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 3,
+   "prob": 0.43738
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 4,
+   "prob": 0.30803
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 5,
+   "prob": 0.19196
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 6,
+   "prob": 0.10934
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 8,
+   "prob": 0.03899
+  },
+  {
+   "noTerritorioDeAtaque": 5,
+   "defesa": 10,
+   "prob": 0.01337
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 1,
+   "prob": 0.99032
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 2,
+   "prob": 0.88979
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 3,
+   "prob": 0.56652
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 4,
+   "prob": 0.4109
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 5,
+   "prob": 0.27781
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 6,
+   "prob": 0.17762
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 8,
+   "prob": 0.07055
+  },
+  {
+   "noTerritorioDeAtaque": 6,
+   "defesa": 10,
+   "prob": 0.02617
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 1,
+   "prob": 0.99888
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 2,
+   "prob": 0.96665
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 3,
+   "prob": 0.75462
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 4,
+   "prob": 0.6059
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 5,
+   "prob": 0.46206
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 6,
+   "prob": 0.33173
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 8,
+   "prob": 0.16317
+  },
+  {
+   "noTerritorioDeAtaque": 8,
+   "defesa": 10,
+   "prob": 0.07419
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 1,
+   "prob": 0.99987
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 2,
+   "prob": 0.99011
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 3,
+   "prob": 0.8699
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 4,
+   "prob": 0.74846
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 5,
+   "prob": 0.6161
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 6,
+   "prob": 0.48622
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 8,
+   "prob": 0.27981
+  },
+  {
+   "noTerritorioDeAtaque": 10,
+   "defesa": 10,
+   "prob": 0.14527
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 1,
+   "prob": 0.99998
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 2,
+   "prob": 0.99709
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 3,
+   "prob": 0.92699
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 4,
+   "prob": 0.84305
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 5,
+   "prob": 0.73629
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 6,
+   "prob": 0.61909
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 8,
+   "prob": 0.40307
+  },
+  {
+   "noTerritorioDeAtaque": 12,
+   "defesa": 10,
+   "prob": 0.23752
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 1,
+   "prob": 1.0
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 2,
+   "prob": 0.9995
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 3,
+   "prob": 0.97158
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 4,
+   "prob": 0.9261
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 5,
+   "prob": 0.85798
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 6,
+   "prob": 0.77211
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 8,
+   "prob": 0.57927
+  },
+  {
+   "noTerritorioDeAtaque": 15,
+   "defesa": 10,
+   "prob": 0.3949
+  }
+ ],
+ "bombardeioAteOFim": {
+  "dadoAntiaereo": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   2
+  ],
+  "dadoBomba": [
+   0,
+   0,
+   0,
+   1,
+   2,
+   3
+  ],
+  "exercitosDestruidosEmMedia": [
+   {
+    "avioes": 1,
+    "defesa": 3,
+    "media": 0.5926
+   },
+   {
+    "avioes": 1,
+    "defesa": 5,
+    "media": 0.8551
+   },
+   {
+    "avioes": 1,
+    "defesa": 8,
+    "media": 0.9685
+   },
+   {
+    "avioes": 1,
+    "defesa": 10,
+    "media": 0.9887
+   },
+   {
+    "avioes": 1,
+    "defesa": 15,
+    "media": 0.9991
+   },
+   {
+    "avioes": 2,
+    "defesa": 3,
+    "media": 1.1523
+   },
+   {
+    "avioes": 2,
+    "defesa": 5,
+    "media": 1.7968
+   },
+   {
+    "avioes": 2,
+    "defesa": 8,
+    "media": 2.1805
+   },
+   {
+    "avioes": 2,
+    "defesa": 10,
+    "media": 2.2695
+   },
+   {
+    "avioes": 2,
+    "defesa": 15,
+    "media": 2.3266
+   },
+   {
+    "avioes": 3,
+    "defesa": 3,
+    "media": 1.5857
+   },
+   {
+    "avioes": 3,
+    "defesa": 5,
+    "media": 2.6514
+   },
+   {
+    "avioes": 3,
+    "defesa": 8,
+    "media": 3.4528
+   },
+   {
+    "avioes": 3,
+    "defesa": 10,
+    "media": 3.6828
+   },
+   {
+    "avioes": 3,
+    "defesa": 15,
+    "media": 3.8607
+   },
+   {
+    "avioes": 4,
+    "defesa": 3,
+    "media": 1.78
+   },
+   {
+    "avioes": 4,
+    "defesa": 5,
+    "media": 3.1711
+   },
+   {
+    "avioes": 4,
+    "defesa": 8,
+    "media": 4.4421
+   },
+   {
+    "avioes": 4,
+    "defesa": 10,
+    "media": 4.8812
+   },
+   {
+    "avioes": 4,
+    "defesa": 15,
+    "media": 5.286
+   },
+   {
+    "avioes": 5,
+    "defesa": 3,
+    "media": 1.8899
+   },
+   {
+    "avioes": 5,
+    "defesa": 5,
+    "media": 3.5154
+   },
+   {
+    "avioes": 5,
+    "defesa": 8,
+    "media": 5.2332
+   },
+   {
+    "avioes": 5,
+    "defesa": 10,
+    "media": 5.9254
+   },
+   {
+    "avioes": 5,
+    "defesa": 15,
+    "media": 6.6744
+   },
+   {
+    "avioes": 6,
+    "defesa": 3,
+    "media": 1.944
+   },
+   {
+    "avioes": 6,
+    "defesa": 5,
+    "media": 3.7199
+   },
+   {
+    "avioes": 6,
+    "defesa": 8,
+    "media": 5.8118
+   },
+   {
+    "avioes": 6,
+    "defesa": 10,
+    "media": 6.7672
+   },
+   {
+    "avioes": 6,
+    "defesa": 15,
+    "media": 7.9622
+   },
+   {
+    "avioes": 8,
+    "defesa": 3,
+    "media": 1.986
+   },
+   {
+    "avioes": 8,
+    "defesa": 5,
+    "media": 3.9118
+   },
+   {
+    "avioes": 8,
+    "defesa": 8,
+    "media": 6.5037
+   },
+   {
+    "avioes": 8,
+    "defesa": 10,
+    "media": 7.9152
+   },
+   {
+    "avioes": 8,
+    "defesa": 15,
+    "media": 10.1591
+   },
+   {
+    "avioes": 10,
+    "defesa": 3,
+    "media": 1.9966
+   },
+   {
+    "avioes": 10,
+    "defesa": 5,
+    "media": 3.9736
+   },
+   {
+    "avioes": 10,
+    "defesa": 8,
+    "media": 6.8089
+   },
+   {
+    "avioes": 10,
+    "defesa": 10,
+    "media": 8.5187
+   },
+   {
+    "avioes": 10,
+    "defesa": 15,
+    "media": 11.7571
+   }
+  ]
+ }
+}

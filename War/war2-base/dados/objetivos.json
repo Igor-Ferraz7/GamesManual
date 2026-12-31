@@ -1,0 +1,167 @@
+[
+ {
+  "id": "o01",
+  "texto": "Destruir totalmente os exércitos azuis.",
+  "tipo": "destruir",
+  "cor": "azul",
+  "substituto": "o14"
+ },
+ {
+  "id": "o02",
+  "texto": "Destruir totalmente os exércitos amarelos.",
+  "tipo": "destruir",
+  "cor": "amarelo",
+  "substituto": "o14"
+ },
+ {
+  "id": "o03",
+  "texto": "Destruir totalmente os exércitos brancos.",
+  "tipo": "destruir",
+  "cor": "branco",
+  "substituto": "o14"
+ },
+ {
+  "id": "o04",
+  "texto": "Destruir totalmente os exércitos verdes.",
+  "tipo": "destruir",
+  "cor": "verde",
+  "substituto": "o14"
+ },
+ {
+  "id": "o05",
+  "texto": "Destruir totalmente os exércitos pretos.",
+  "tipo": "destruir",
+  "cor": "preto",
+  "substituto": "o14"
+ },
+ {
+  "id": "o06",
+  "texto": "Destruir totalmente os exércitos vermelhos.",
+  "tipo": "destruir",
+  "cor": "vermelho",
+  "substituto": "o14"
+ },
+ {
+  "id": "o07",
+  "texto": "América do Norte e África inteiras.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "AN",
+   "AF"
+  ]
+ },
+ {
+  "id": "o08",
+  "texto": "Ásia e África inteiras.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "ASI",
+   "AF"
+  ]
+ },
+ {
+  "id": "o09",
+  "texto": "América do Norte e Oceania inteiras.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "AN",
+   "OC"
+  ]
+ },
+ {
+  "id": "o10",
+  "texto": "Ásia inteira e a maioria da Europa e da África.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "ASI"
+  ],
+  "maiorias": [
+   "EU",
+   "AF"
+  ]
+ },
+ {
+  "id": "o11",
+  "texto": "Ásia e América do Sul inteiras.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "ASI",
+   "AS"
+  ]
+ },
+ {
+  "id": "o12",
+  "texto": "Europa, Oceania e mais 1 continente à escolha, inteiros.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "EU",
+   "OC"
+  ],
+  "totalDeInteiros": 3
+ },
+ {
+  "id": "o13",
+  "texto": "50 exércitos no Oriente Médio.",
+  "tipo": "conquistar",
+  "exercitosEm": {
+   "orientemedio": 50
+  }
+ },
+ {
+  "id": "o14",
+  "texto": "24 territórios quaisquer.",
+  "tipo": "conquistar",
+  "territorios": 24
+ },
+ {
+  "id": "o15",
+  "texto": "8 Centros Estratégicos quaisquer.",
+  "tipo": "conquistar",
+  "centros": 8
+ },
+ {
+  "id": "o16",
+  "texto": "Maioria da Europa, da Ásia e da América do Norte.",
+  "tipo": "conquistar",
+  "maiorias": [
+   "EU",
+   "ASI",
+   "AN"
+  ]
+ },
+ {
+  "id": "o17",
+  "texto": "América do Sul e Europa inteiras e 20 exércitos na Alemanha.",
+  "tipo": "conquistar",
+  "inteiros": [
+   "AS",
+   "EU"
+  ],
+  "exercitosEm": {
+   "alemanha": 20
+  }
+ },
+ {
+  "id": "o18",
+  "texto": "Maioria em 4 continentes quaisquer.",
+  "tipo": "conquistar",
+  "totalDeMaiorias": 4
+ },
+ {
+  "id": "o19",
+  "texto": "5 Centros Estratégicos com 10 ou mais exércitos em cada.",
+  "tipo": "conquistar",
+  "centros": 5,
+  "minimoPorCentro": 10
+ },
+ {
+  "id": "o20",
+  "texto": "20 exércitos em Nova York e 20 no Japão.",
+  "tipo": "conquistar",
+  "exercitosEm": {
+   "novayork": 20,
+   "japao": 20
+  },
+  "observacao": "A carta não diz \"em cada\". O guia adota 20 em cada."
+ }
+]

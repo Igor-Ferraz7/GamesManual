@@ -1,0 +1,651 @@
+[
+ {
+  "pagina": 1,
+  "id": "capa",
+  "titulo": "WAR II: como jogar",
+  "bloco": "capa",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/01-capa.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 2,
+  "id": "objetivo",
+  "titulo": "Cada um tem um objetivo secreto",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/02-objetivo.html",
+  "roteiro": {
+   "fale": "Cada um tem um objetivo secreto. Quem cumprir primeiro, ganha.",
+   "mesa": "Cada um lê o seu em silêncio."
+  }
+ },
+ {
+  "pagina": 3,
+  "id": "tipos",
+  "titulo": "São 4 tipos de objetivo",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/03-tipos.html",
+  "roteiro": {
+   "fale": "São 4 tipos. Se for destruir a sua própria cor, vira 24 territórios.",
+   "mesa": "Quem quiser, confere na pág. 36."
+  }
+ },
+ {
+  "pagina": 4,
+  "id": "mapa",
+  "titulo": "6 continentes, 43 territórios",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/04-mapa.html",
+  "roteiro": {
+   "fale": "São 6 continentes. Quem jogou o WAR 1: Cuba é nova.",
+   "mesa": "Aponte os continentes e Cuba."
+  }
+ },
+ {
+  "pagina": 5,
+  "id": "vizinho",
+  "titulo": "Quem é vizinho de quem",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/05-vizinho.html",
+  "roteiro": {
+   "fale": "Encostou é vizinho. Linha pontilhada também é.",
+   "mesa": "Aponte Brasil e Argélia, Alasca e Vladivostok."
+  }
+ },
+ {
+  "pagina": 6,
+  "id": "medit",
+  "titulo": "Parece vizinho? Mediterrâneo",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/06-medit.html",
+  "roteiro": {
+   "fale": "A Itália é França, a Grécia é Polônia. Por isso as duas chegam ao Egito.",
+   "mesa": "Siga com o dedo as linhas do Mediterrâneo."
+  }
+ },
+ {
+  "pagina": 7,
+  "id": "meioasia",
+  "titulo": "Parece vizinho? Meio da Ásia",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/07-meioasia.html",
+  "roteiro": {
+   "fale": "Oriente Médio e China parecem encostar, mas não encostam.",
+   "mesa": "Aponte Aral e Índia, que ficam no meio."
+  }
+ },
+ {
+  "pagina": 8,
+  "id": "centros",
+  "titulo": "Centros Estratégicos",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": true,
+  "arquivo": "paginas/08-centros.html",
+  "roteiro": {
+   "fale": "Isto não existia. Cada Centro dá 1 exército e 1 avião todo turno.",
+   "mesa": "Aponte os Centros no tabuleiro."
+  }
+ },
+ {
+  "pagina": 9,
+  "id": "pecas",
+  "titulo": "As peças",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/09-pecas.html",
+  "roteiro": {
+   "fale": "A pequena vale 1, a grande vale 10. Avião e dado azul são novos.",
+   "mesa": "Mostre uma de cada."
+  }
+ },
+ {
+  "pagina": 10,
+  "id": "nossotab",
+  "titulo": "Nosso tabuleiro hoje",
+  "bloco": "explicacao",
+  "fase": "comeco",
+  "novo": false,
+  "arquivo": "paginas/10-nossotab.html",
+  "roteiro": {
+   "fale": "Já sorteei tudo. Cada cor tem 2 Centros.",
+   "mesa": "Cada um acha os seus territórios."
+  }
+ },
+ {
+  "pagina": 11,
+  "id": "vez",
+  "titulo": "A sua vez tem 3 fases",
+  "bloco": "explicacao",
+  "fase": "sua-vez",
+  "novo": false,
+  "arquivo": "paginas/11-vez.html",
+  "roteiro": {
+   "fale": "Toda vez é igual: receber, atacar, remanejar.",
+   "mesa": "Só a tela."
+  }
+ },
+ {
+  "pagina": 12,
+  "id": "ex-terr",
+  "titulo": "Conte seus territórios e divida por 2",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": false,
+  "arquivo": "paginas/12-ex-terr.html",
+  "roteiro": {
+   "fale": "Conte seus territórios e divida por 2. O Azul tem 7: recebe 3.",
+   "mesa": "Conte os 7 do Azul."
+  }
+ },
+ {
+  "pagina": 13,
+  "id": "ex-cont",
+  "titulo": "Bônus de continente",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": true,
+  "arquivo": "paginas/13-ex-cont.html",
+  "roteiro": {
+   "fale": "Agora a maioria também dá bônus. No WAR 1 tinha que ter tudo.",
+   "mesa": "Mostre: Azul tem 2 de 4 na América do Sul."
+  }
+ },
+ {
+  "pagina": 14,
+  "id": "bonus",
+  "titulo": "Quanto vale cada continente",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": false,
+  "arquivo": "paginas/14-bonus.html",
+  "roteiro": {
+   "fale": "Não precisa decorar. Está impresso no tabuleiro.",
+   "mesa": "Aponte a tabela."
+  }
+ },
+ {
+  "pagina": 15,
+  "id": "ex-ce",
+  "titulo": "+1 exército em cada Centro seu",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": true,
+  "arquivo": "paginas/15-ex-ce.html",
+  "roteiro": {
+   "fale": "Cada Centro dá mais 1, e ele entra ali mesmo.",
+   "mesa": "+1 no Brasil e +1 na África do Sul."
+  }
+ },
+ {
+  "pagina": 16,
+  "id": "ex-soma",
+  "titulo": "A conta do Azul",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": false,
+  "arquivo": "paginas/16-ex-soma.html",
+  "roteiro": {
+   "fale": "3 dos territórios, 2 dos Centros: o Azul recebe 5.",
+   "mesa": "+3 no Brasil. Ficam: Brasil 6, África do Sul 3."
+  }
+ },
+ {
+  "pagina": 17,
+  "id": "avioes",
+  "titulo": "+1 avião para cada Centro seu",
+  "bloco": "explicacao",
+  "fase": "receber",
+  "novo": true,
+  "arquivo": "paginas/17-avioes.html",
+  "roteiro": {
+   "fale": "E cada Centro dá 1 avião.",
+   "mesa": "2 aviões azuis na base do Azul."
+  }
+ },
+ {
+  "pagina": 18,
+  "id": "terra",
+  "titulo": "Quem pode atacar",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/18-terra.html",
+  "roteiro": {
+   "fale": "Para atacar, 2 ou mais. 1 sempre fica.",
+   "mesa": "Aponte Brasil, Venezuela e Argentina."
+  }
+ },
+ {
+  "pagina": 19,
+  "id": "dados",
+  "titulo": "Como funcionam os dados",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/19-dados.html",
+  "roteiro": {
+   "fale": "Maior contra maior. Empatou, a defesa ganha.",
+   "mesa": "Vire os dados: 5, 4, 1 contra 6, 3, 1."
+  }
+ },
+ {
+  "pagina": 20,
+  "id": "ex-terra",
+  "titulo": "Brasil ataca a Venezuela",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/20-ex-terra.html",
+  "roteiro": {
+   "fale": "Ataque perde 2, defesa perde 1. Joga de novo e conquista.",
+   "mesa": "+2 pretos na Venezuela. Tire as peças como na tela."
+  }
+ },
+ {
+  "pagina": 21,
+  "id": "conquista",
+  "titulo": "Conquistou? Ocupe o território",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/21-conquista.html",
+  "roteiro": {
+   "fale": "Mova até 3. Agora o Azul tem maioria: +2 na próxima vez.",
+   "mesa": "Passe 2 azuis do Brasil para a Venezuela."
+  }
+ },
+ {
+  "pagina": 22,
+  "id": "ar",
+  "titulo": "Ataque aéreo",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": true,
+  "arquivo": "paginas/22-ar.html",
+  "roteiro": {
+   "fale": "O avião alcança qualquer lugar, mas não conquista.",
+   "mesa": "Leve os 2 aviões para perto da China."
+  }
+ },
+ {
+  "pagina": 23,
+  "id": "dados-ar",
+  "titulo": "Os dados azuis",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": true,
+  "arquivo": "paginas/23-dados-ar.html",
+  "roteiro": {
+   "fale": "Primeiro a defesa atira. Depois o avião bombardeia.",
+   "mesa": "Mostre as faces dos 2 dados azuis."
+  }
+ },
+ {
+  "pagina": 24,
+  "id": "ex-ar",
+  "titulo": "Azul bombardeia a China",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/24-ex-ar.html",
+  "roteiro": {
+   "fale": "Sobrou 1 na China, acabou. O avião volta para a base.",
+   "mesa": "+2 brancos na China. Tire 2, depois 1 e 1 avião."
+  }
+ },
+ {
+  "pagina": 25,
+  "id": "combo",
+  "titulo": "O avião limpa, o exército conquista",
+  "bloco": "explicacao",
+  "fase": "atacar",
+  "novo": false,
+  "arquivo": "paginas/25-combo.html",
+  "roteiro": {
+   "fale": "6 contra 8: 7% de chance. Com 4 aviões antes: 58%.",
+   "mesa": "Só a tela."
+  }
+ },
+ {
+  "pagina": 26,
+  "id": "deslocar",
+  "titulo": "Mude exércitos de lugar",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": false,
+  "arquivo": "paginas/26-deslocar.html",
+  "roteiro": {
+   "fale": "Terminou de atacar? Passe exércitos para um vizinho seu. 1 passo.",
+   "mesa": "+2 no Peru, depois passe os 2 para o Brasil."
+  }
+ },
+ {
+  "pagina": 27,
+  "id": "voar",
+  "titulo": "Exército também voa",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": true,
+  "arquivo": "paginas/27-voar.html",
+  "roteiro": {
+   "fale": "De Centro para Centro, o exército voa. Não gasta avião.",
+   "mesa": "Passe 1 do Brasil para a África do Sul."
+  }
+ },
+ {
+  "pagina": 28,
+  "id": "cartas",
+  "titulo": "No fim da vez, pegue as cartas",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": true,
+  "arquivo": "paginas/28-cartas.html",
+  "roteiro": {
+   "fale": "Conquistou pelo menos 1? Pegue 3 cartas.",
+   "mesa": "Pegue 3 do monte pelo Azul."
+  }
+ },
+ {
+  "pagina": 29,
+  "id": "esqueceu",
+  "titulo": "Esqueceu? Perdeu.",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": false,
+  "arquivo": "paginas/29-esqueceu.html",
+  "roteiro": {
+   "fale": "Esqueceu, perdeu. Não adianta pedir depois.",
+   "mesa": "Espere todo mundo concordar."
+  }
+ },
+ {
+  "pagina": 30,
+  "id": "tipos-carta",
+  "titulo": "São 2 tipos de carta",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": true,
+  "arquivo": "paginas/30-tipos-carta.html",
+  "roteiro": {
+   "fale": "Território e número. Número sozinho não vale.",
+   "mesa": "Mostre 1 carta de cada tipo."
+  }
+ },
+ {
+  "pagina": 31,
+  "id": "usar",
+  "titulo": "3 jeitos de usar as cartas",
+  "bloco": "explicacao",
+  "fase": "remanejar",
+  "novo": true,
+  "arquivo": "paginas/31-usar.html",
+  "roteiro": {
+   "fale": "Território seu vira exército. Do inimigo, avião. 2 seus, transporte.",
+   "mesa": "Devolva as cartas e embaralhe."
+  }
+ },
+ {
+  "pagina": 32,
+  "id": "rodada1",
+  "titulo": "A 1ª rodada é diferente",
+  "bloco": "explicacao",
+  "fase": "valendo",
+  "novo": true,
+  "arquivo": "paginas/32-rodada1.html",
+  "roteiro": {
+   "fale": "Só na 1ª rodada: todos recebem, depois todos atacam.",
+   "mesa": "DESFAÇA o exemplo antes. Veja a próxima página."
+  }
+ },
+ {
+  "pagina": 33,
+  "id": "agora",
+  "titulo": "O que cada cor recebe agora",
+  "bloco": "explicacao",
+  "fase": "valendo",
+  "novo": false,
+  "arquivo": "paginas/33-agora.html",
+  "roteiro": {
+   "fale": "Coloquem os exércitos e os 2 aviões.",
+   "mesa": "Todos colocam. O Amarelo é o último."
+  }
+ },
+ {
+  "pagina": 34,
+  "id": "combinados",
+  "titulo": "Combinados da mesa",
+  "bloco": "explicacao",
+  "fase": "valendo",
+  "novo": false,
+  "arquivo": "paginas/34-combinados.html",
+  "roteiro": {
+   "fale": "Repasso os combinados. Dúvida secreta? Está na colinha.",
+   "mesa": "Começa quem está à esquerda do Amarelo."
+  }
+ },
+ {
+  "pagina": 35,
+  "id": "colinha",
+  "titulo": "Colinha secreta",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/35-colinha.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 36,
+  "id": "c-obj1",
+  "titulo": "Objetivos de continente",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/36-c-obj1.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 37,
+  "id": "c-obj2",
+  "titulo": "Objetivos de quantidade",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/37-c-obj2.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 38,
+  "id": "c-obj3",
+  "titulo": "Objetivos de destruir uma cor",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/38-c-obj3.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 39,
+  "id": "c-pode",
+  "titulo": "Pode ou não pode: ataque",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/39-c-pode.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 40,
+  "id": "c-pode2",
+  "titulo": "Pode ou não pode: cartas e movimento",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/40-c-pode2.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 41,
+  "id": "c-carta",
+  "titulo": "Peguei esta carta. E agora?",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/41-c-carta.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 42,
+  "id": "c-parece",
+  "titulo": "Parece vizinho, mas não é",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/42-c-parece.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 43,
+  "id": "c-AN",
+  "titulo": "América do Norte",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/43-c-AN.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 44,
+  "id": "c-AS",
+  "titulo": "América do Sul",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/44-c-AS.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 45,
+  "id": "c-EU",
+  "titulo": "Europa",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/45-c-EU.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 46,
+  "id": "c-AF",
+  "titulo": "África",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/46-c-AF.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 47,
+  "id": "c-ASI",
+  "titulo": "Ásia",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/47-c-ASI.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 48,
+  "id": "c-OC",
+  "titulo": "Oceania",
+  "bloco": "colinha",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/48-c-OC.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 49,
+  "id": "x-lista",
+  "titulo": "Tudo que mudou: jogo",
+  "bloco": "o-que-mudou",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/49-x-lista.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 50,
+  "id": "x-lista2",
+  "titulo": "Tudo que mudou: cartas",
+  "bloco": "o-que-mudou",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/50-x-lista2.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 51,
+  "id": "x-ci",
+  "titulo": "Espionagem",
+  "bloco": "o-que-mudou",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/51-x-ci.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 52,
+  "id": "x-baralho",
+  "titulo": "As 61 cartas do baralho",
+  "bloco": "o-que-mudou",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/52-x-baralho.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 53,
+  "id": "p-batalha",
+  "titulo": "Chance de cada jogada",
+  "bloco": "chances",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/53-p-batalha.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 54,
+  "id": "p-conquista",
+  "titulo": "Chance de conquistar",
+  "bloco": "chances",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/54-p-conquista.html",
+  "roteiro": null
+ },
+ {
+  "pagina": 55,
+  "id": "p-avioes",
+  "titulo": "Estrago dos aviões",
+  "bloco": "chances",
+  "fase": null,
+  "novo": false,
+  "arquivo": "paginas/55-p-avioes.html",
+  "roteiro": null
+ }
+]
