@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Medidas } from '../src/comum/Tela'
-import { deslize, paraLocal, pinca, SEM_ZOOM } from '../src/guia/gestos'
+import { deslize, paraLocal, pinca, SEM_ZOOM } from '../src/comum/gestos'
 
 const deitada: Medidas = { largura: 844, altura: 390, esquerda: 0, topo: 0, girada: false, celularEmPe: false }
 const girada: Medidas = { ...deitada, girada: true, celularEmPe: true }

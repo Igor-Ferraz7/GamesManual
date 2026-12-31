@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "telas": "node testes/telas.mjs",
-    "toque": "node testes/toque.mjs"
+    "toque": "node testes/toque.mjs",
+    "experimentar": "node testes/experimentar.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,90 +1,6 @@
 // Usa o guia como uma pessoa usaria: desliza, toca, dá zoom, abre o índice.
-// Uso: npm run toque [endereço]. Sem endereço, sobe o site já montado (npm run build antes).
-import { mkdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
-import { preview } from 'vite'
-
-const fotos = fileURLToPath(new URL('../fotos/uso/', import.meta.url))
-mkdirSync(fotos, { recursive: true })
-const servidor = process.argv[2] ? null : await preview({ logLevel: 'error', preview: { port: 4190 } })
-const endereco = process.argv[2] ?? servidor.resolvedUrls.local[0]
-const navegador = await chromium.launch()
-const falhas = []
-let feitos = 0
-
-const espera = (ms) => new Promise((r) => setTimeout(r, ms))
-
-async function abrir(w, h, { toque = true, hash = '', iphone = false } = {}) {
-  const contexto = await navegador.newContext({ viewport: { width: w, height: h }, hasTouch: toque, isMobile: toque })
-  if (iphone)
-    await contexto.addInitScript(() =>
-      Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => undefined }),
-    )
-  const pagina = await contexto.newPage()
-  pagina.setDefaultTimeout(5000)
-  const nome = `${w}x${h}${iphone ? ' sem tela cheia' : ''}`
-  pagina.on('pageerror', (e) => falhas.push(`${nome}: ${e.message}`))
-  await pagina.goto(endereco + hash)
-  await pagina.locator('[data-slide], .inicio').first().waitFor()
-  const cdp = await contexto.newCDPSession(pagina)
-  const girada = () => pagina.locator('.tela').getAttribute('data-girada').then((v) => v === 'true')
-
-  /** Pontos em fração da página, do ponto de vista de quem lê. */
-  const fisico = async ([x, y]) => ((await girada()) ? { x: (1 - y) * w, y: x * h } : { x: x * w, y: y * h })
-  const dedos = async (tipo, pontos) =>
-    cdp.send('Input.dispatchTouchEvent', {
-      type: tipo,
-      touchPoints: await Promise.all(pontos.map(async (p, id) => ({ ...(await fisico(p)), id }))),
-    })
-  const passo = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-  const u = {
-    pagina,
-    girada,
-    slide: () => pagina.locator('[data-slide]').getAttribute('data-slide'),
-    async arrastar(...trajetos) {
-      await dedos('touchStart', trajetos.map(([a]) => a))
-      for (let i = 1; i <= 6; i++) {
-        await dedos('touchMove', trajetos.map(([a, b]) => passo(a, b, i / 6)))
-        await espera(16)
-      }
-      await dedos('touchEnd', [])
-    },
-    async arrastarAteFoto([a, b], nome) {
-      await dedos('touchStart', [a])
-      for (let i = 1; i <= 8; i++) {
-        await dedos('touchMove', [passo(a, b, i / 8)])
-        await espera(16)
-      }
-      await espera(100)
-      await u.foto(nome)
-      await dedos('touchEnd', [])
-    },
-    async tocar(p) {
-      await dedos('touchStart', [p])
-      await dedos('touchEnd', [])
-    },
-    inteira: () =>
-      pagina.evaluate(() => {
-        const fora = [...document.querySelectorAll('html, body, #raiz, .moldura, .tela, .leitura, .area')].filter((e) => e.scrollTop || e.scrollLeft)
-        return fora.map((e) => e.className || e.tagName).join() || 'nada deslocado'
-      }),
-    foto: (n) => pagina.screenshot({ path: `${fotos}${n}.png` }),
-    async certo(o_que, valor, esperado) {
-      feitos++
-      const f = typeof valor === 'function' ? valor : () => valor
-      let v
-      for (let i = 0; i < 20; i++) {
-        v = await f()
-        if (v === esperado) return
-        await espera(50)
-      }
-      falhas.push(`${nome}: ${o_que}: esperava ${esperado}, veio ${v}`)
-    },
-    fechar: () => contexto.close(),
-  }
-  return u
-}
+// Uso: npm run toque [endereço]. Sem endereço, usa o site já montado (npm run build antes).
+import { abrir, espera, rodar } from './pessoa.mjs'
 
 async function celular(w, h) {
   const u = await abrir(w, h)
@@ -253,11 +169,4 @@ async function semTelaCheia() {
   await u.fechar()
 }
 
-try {
-  await Promise.all([celular(390, 844), celular(844, 390), celular(740, 360), notebook(), links(), semTelaCheia()].map((p) => p.catch((e) => falhas.push(e.stack.replace(/Call log[\s\S]*?(?=\n    at)/, "")))))
-} finally {
-  await navegador.close()
-  await servidor?.close()
-}
-console.log(falhas.length ? falhas.join('\n') : `Tudo certo: ${feitos} conferências, ${endereco}`)
-process.exit(falhas.length ? 1 : 0)
+await rodar(4190, [() => celular(390, 844), () => celular(844, 390), () => celular(740, 360), notebook, links, semTelaCheia])

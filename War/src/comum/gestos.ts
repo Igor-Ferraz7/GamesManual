@@ -1,4 +1,4 @@
-import type { Medidas } from '../comum/Tela'
+import type { Medidas } from './Tela'
 
 export type Ponto = { x: number; y: number }
 export type Zoom = { s: number; x: number; y: number }

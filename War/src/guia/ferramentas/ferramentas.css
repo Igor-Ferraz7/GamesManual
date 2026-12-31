@@ -1,0 +1,658 @@
+.ferramenta {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  color: var(--escuro);
+}
+
+/* O fundo passa por baixo do recorte da câmera, como nos slides. */
+.ferramenta::before {
+  content: '';
+  position: absolute;
+  inset: -200px;
+  z-index: -1;
+  background: linear-gradient(90deg, #b9d9de 50%, #fff 50%);
+}
+
+.ferramenta:has(.mesa)::before {
+  background: var(--claro);
+}
+
+.ferramenta .topo {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  display: flex;
+  gap: 6px;
+}
+
+.ferramenta h2 {
+  margin: 0;
+  font: 800 34px/1 'Saira Extra Condensed', sans-serif;
+}
+
+.ferramenta h2.par {
+  font-size: 28px;
+}
+
+.ferramenta h2 small {
+  font: 500 20px/1 'Barlow Semi Condensed', sans-serif;
+  color: #47616b;
+}
+
+.ferramenta h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #47616b;
+}
+
+.ferramenta p {
+  margin: 0;
+}
+
+.ferramenta small {
+  display: block;
+  font-size: 15px;
+  line-height: 1.2;
+  color: #47616b;
+}
+
+.ferramenta .dica {
+  font-size: 16px;
+  color: #47616b;
+}
+
+.ferramenta select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 2px solid #bfd0d5;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: 600 17px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+/* Mapa e painel */
+.com-mapa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+}
+
+.lado-mapa {
+  position: relative;
+}
+
+.painel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #fff;
+  line-height: 1.2;
+}
+
+.painel > * {
+  flex: none;
+}
+
+.zooms {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zooms button {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--escuro);
+  color: #fff;
+  font: 600 16px/1 'Barlow Semi Condensed', sans-serif;
+  white-space: nowrap;
+}
+
+.etiqueta {
+  align-self: flex-start;
+  padding: 3px 10px 5px;
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.centro-sim {
+  font-weight: 700;
+  color: #c02a21;
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fichas button,
+.cores button,
+.acao,
+.escolhas button {
+  min-height: 44px;
+  padding: 4px 13px 6px;
+  border: 0;
+  border-radius: 11px;
+  background: #e3eef0;
+  color: inherit;
+  font: 600 18px/1.12 'Barlow Semi Condensed', sans-serif;
+}
+
+.acao:disabled {
+  opacity: 0.45;
+}
+
+.acao.forte {
+  min-height: 52px;
+  background: var(--amarelo);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.acao.recomecar {
+  background: var(--escuro);
+  color: #fff;
+}
+
+.acoes-painel {
+  display: flex;
+  gap: 6px;
+}
+
+.veredito {
+  padding: 8px 13px 10px;
+  border-radius: 11px;
+  background: #e3eef0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.veredito.sim {
+  background: #1e7a38;
+  color: #fff;
+}
+
+.veredito.nao {
+  background: #c02a21;
+  color: #fff;
+}
+
+.conta {
+  margin: 0;
+}
+
+.conta > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 2px solid #e3eef0;
+}
+
+.conta dt {
+  font-weight: 600;
+}
+
+.conta dd {
+  margin: 0;
+  font: 800 32px/1 'Saira Extra Condensed', sans-serif;
+  color: #1e7a38;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 8px;
+  border-radius: 11px;
+  background: var(--escuro);
+  color: #fff;
+  font-size: 20px;
+}
+
+.total b {
+  font: 800 42px/1 'Saira Extra Condensed', sans-serif;
+}
+
+.cores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cores button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cores i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(15 36 48 / 0.35);
+}
+
+.cores button[aria-pressed='true'] {
+  background: var(--escuro);
+  color: #fff;
+}
+
+.linhas-lista,
+.escolhas,
+.usos,
+.mao,
+.barras {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linhas-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 2px solid #e3eef0;
+  font-size: 18px;
+}
+
+.linhas-lista b {
+  white-space: nowrap;
+}
+
+.linhas-lista li[data-ok='true'] b {
+  color: #1e7a38;
+}
+
+.linhas-lista li[data-ok='false'] b {
+  color: #c02a21;
+}
+
+.escolhas {
+  display: grid;
+  gap: 6px;
+}
+
+.escolhas button {
+  width: 100%;
+  text-align: left;
+}
+
+.abas {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 13px;
+  background: #cddde1;
+}
+
+.abas button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: 600 16px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.abas button[aria-selected='true'] {
+  background: var(--escuro);
+  color: #fff;
+}
+
+/* Dados, chances e cartas: controles de um lado, resultado do outro */
+.mesa {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+  align-content: safe center;
+  justify-content: center;
+  gap: 12px 30px;
+  padding: 58px 22px 12px;
+}
+
+.mesa.larga {
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
+}
+
+.controles,
+.resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.resultado {
+  justify-content: center;
+  max-width: 640px;
+}
+
+.contador > span {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.contador > div {
+  display: flex;
+  gap: 5px;
+}
+
+.contador button,
+.contador output {
+  min-height: 48px;
+  border-radius: 11px;
+}
+
+.contador button {
+  width: 62px;
+  border: 0;
+  background: #fff;
+  color: inherit;
+  font: 700 28px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.contador button:disabled {
+  opacity: 0.4;
+}
+
+.contador output {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 800 34px/1 'Saira Extra Condensed', sans-serif;
+}
+
+.contador output[data-claro='true'] {
+  color: var(--escuro);
+}
+
+.duelos {
+  display: grid;
+  grid-template-columns: 60px 30px 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 10px;
+}
+
+.duelos > span {
+  font-weight: 700;
+  text-align: center;
+}
+
+.duelo {
+  display: contents;
+}
+
+.duelo > b {
+  text-align: center;
+  font: 800 34px/1 'Saira Extra Condensed', sans-serif;
+}
+
+.duelo > em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 19px;
+  color: #c02a21;
+}
+
+.duelo[data-vence='ataque'] > em {
+  color: #1e7a38;
+}
+
+.duelo:not([data-vence]) > em {
+  color: #47616b;
+  font-weight: 500;
+}
+
+.dado {
+  display: block;
+  width: 60px;
+  height: 60px;
+}
+
+.passos-ar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.passos-ar > div {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding: 12px 14px;
+  min-height: 128px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.sem-dado {
+  display: grid;
+  align-items: center;
+  height: 60px;
+  color: #47616b;
+}
+
+.diario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+
+.numero {
+  font: 800 104px/0.9 'Saira Extra Condensed', sans-serif;
+}
+
+.medidor,
+.barras div {
+  overflow: hidden;
+  height: 20px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.medidor i,
+.barras i {
+  display: block;
+  height: 100%;
+  transition: width 0.2s;
+}
+
+.barras {
+  display: grid;
+  gap: 12px;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 3px 10px;
+}
+
+.barras span {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.barras b {
+  font: 800 32px/1 'Saira Extra Condensed', sans-serif;
+  text-align: right;
+}
+
+.mao {
+  display: grid;
+  gap: 5px;
+}
+
+.mao li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding-left: 12px;
+  border-radius: 11px;
+  border-left: 8px solid var(--escuro);
+  background: #fff;
+}
+
+.mao li > b,
+.mao li > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.mao li[data-tipo='meu'],
+.usos li[data-tipo='meu'] {
+  border-color: #2f9e4b;
+}
+
+.mao li[data-tipo='inimigo'],
+.usos li[data-tipo='inimigo'] {
+  border-color: #d7352b;
+}
+
+.usos li[data-tipo='transporte'] {
+  border-color: #1d63b0;
+}
+
+.mao button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: #e3eef0;
+  color: inherit;
+  font: 600 16px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.mao .meu {
+  min-width: 90px;
+}
+
+.mao .tirar {
+  width: 44px;
+  background: none;
+  font-size: 26px;
+}
+
+.juntar {
+  display: flex;
+  gap: 5px;
+}
+
+.juntar select {
+  flex: 1;
+  min-width: 0;
+}
+
+.juntar button {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #23465a;
+  color: #fff;
+  font: 700 18px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.juntar button:disabled {
+  opacity: 0.35;
+}
+
+.usos {
+  display: grid;
+  gap: 7px;
+}
+
+.usos li {
+  padding: 7px 13px 9px;
+  border-left: 8px solid var(--escuro);
+  border-radius: 11px;
+  background: #fff;
+  font-size: 20px;
+}
+
+@container (min-width: 1000px) {
+  .com-mapa {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .painel {
+    padding: 22px 24px;
+    gap: 13px;
+    font-size: 20px;
+  }
+  .ferramenta h2 {
+    font-size: 46px;
+  }
+  .ferramenta h2.par {
+    font-size: 36px;
+  }
+  .mesa {
+    zoom: 1.2;
+    grid-template-columns: 340px minmax(0, 560px);
+    gap: 50px;
+  }
+  .mesa.larga {
+    grid-template-columns: 420px minmax(0, 480px);
+  }
+  .controles {
+    gap: 18px;
+  }
+}
+
+/* Em pé, sem girar: um embaixo do outro */
+@container (max-width: 560px) {
+  .com-mapa {
+    grid-template: minmax(0, 1fr) minmax(0, 44%) / 1fr;
+  }
+  .ferramenta::before {
+    background: linear-gradient(#b9d9de 50%, #fff 50%);
+  }
+  .mesa,
+  .mesa.larga {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 22px;
+    padding: 66px 16px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medidor i,
+  .barras i {
+    transition: none;
+  }
+}

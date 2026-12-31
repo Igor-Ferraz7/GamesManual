@@ -2,10 +2,15 @@ import { ler } from '../comum/guardar'
 import { BotaoTelaCheia } from './Controles'
 import { posicaoDoHash } from './slides'
 
-type Props = { abrir: (i: number) => void; abrirIndice: () => void; verPassos: () => void }
+type Props = {
+  abrir: (i: number) => void
+  abrirIndice: () => void
+  abrirRoteiro: () => void
+  verPassos: () => void
+}
 
 /** Primeira tela: aprender as regras ou jogar uma partida de teste. */
-export function Inicio({ abrir, abrirIndice, verPassos }: Props) {
+export function Inicio({ abrir, abrirIndice, abrirRoteiro, verPassos }: Props) {
   const ultima = posicaoDoHash(`#${ler('slide') ?? ''}`)
   return (
     <main className="inicio">
@@ -71,7 +76,10 @@ export function Inicio({ abrir, abrirIndice, verPassos }: Props) {
           <span className="em-breve">Em breve</span>
         </div>
       </section>
-      <footer>Feito por fã, sem vínculo com a Grow</footer>
+      <footer>
+        <span>Feito por fã, sem vínculo com a Grow</span>
+        <button onClick={abrirRoteiro}>Roteiro do apresentador</button>
+      </footer>
     </main>
   )
 }

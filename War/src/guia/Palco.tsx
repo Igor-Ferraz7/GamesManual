@@ -11,7 +11,7 @@ import {
   type Gesto,
   type Ponto,
   type Zoom,
-} from './gestos'
+} from '../comum/gestos'
 import { SlideHtml } from './SlideHtml'
 import { ALTURA, LARGURA } from './slides'
 

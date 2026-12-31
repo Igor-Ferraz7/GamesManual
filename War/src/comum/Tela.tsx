@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { gravar, ler } from './guardar'
 import './tela.css'
 
@@ -23,6 +23,10 @@ const VAZIA: Medidas = {
   girada: false,
   celularEmPe: false,
 }
+
+const Contexto = createContext(VAZIA)
+/** Medidas da tela, para converter toques em qualquer componente (ver paraLocal). */
+export const useMedidas = () => useContext(Contexto)
 
 export function useGirar() {
   const [girar, setGirar] = useState(() => ler('girar') !== 'nao')
@@ -96,7 +100,7 @@ export function Tela({ girar, children, emPe }: Props) {
           transform: m.girada ? `translateX(${m.altura}px) rotate(90deg)` : undefined,
         }}
       >
-        {m.largura > 0 && children(m)}
+        <Contexto.Provider value={m}>{m.largura > 0 && children(m)}</Contexto.Provider>
       </div>
       {emPe?.(m)}
     </div>

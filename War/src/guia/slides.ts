@@ -76,8 +76,8 @@ export const trilha = `linear-gradient(90deg,${slides
   .map((s, i) => `${corDaFase(s)} ${(i / slides.length) * 100}% ${((i + 1) / slides.length) * 100}%`)
   .join(',')})`
 
-/** Aceita `#/s/medit` e também `#medit`, como nos links de dentro dos slides. */
+/** Aceita `#/s/medit`, `#/s/medit/experimentar` e também `#medit`, como nos links de dentro dos slides. */
 export function posicaoDoHash(hash: string): number {
-  const id = hash.replace(/^#(\/s\/)?/, '')
+  const id = hash.replace(/^#(\/s\/)?/, '').replace(/\/experimentar$/, '')
   return slides.findIndex((s) => s.id === id)
 }

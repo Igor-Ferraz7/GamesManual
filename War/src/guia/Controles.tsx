@@ -89,15 +89,17 @@ const ICONES = {
   sair: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   instalar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 15v5h16v-5',
   girar: 'M8 3.5h8v17H8zM4 9a9 9 0 0 0 0 6M20 9a9 9 0 0 1 0 6',
+  voltar: 'M20 12H5M11 5.5L4.5 12l6.5 6.5',
+  mao: 'M9 12V5.5a1.7 1.7 0 0 1 3.4 0V11l5.2 1.200c1 .25 1.7 1.1 1.6 2.200l-.5 6.100h-7.500L6.5 15.500c-1.2-1.7.8-3.2 2.5-1.5',
   olho: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
 }
 
-type Botao = { icone: keyof typeof ICONES; nome: string; rotulo?: boolean; aoTocar: () => void }
+type Botao = { icone: keyof typeof ICONES; nome: string; rotulo?: boolean; classe?: string; aoTocar: () => void }
 
 /** Botão flutuante. O nome aparece quando `rotulo`, ou quando a tela é larga. */
-export function Botao({ icone, nome, rotulo = false, aoTocar }: Botao) {
+export function Botao({ icone, nome, rotulo = false, classe = '', aoTocar }: Botao) {
   return (
-    <button className="botao" data-rotulo={rotulo} title={nome} onClick={aoTocar}>
+    <button className={`botao ${classe}`} data-rotulo={rotulo} title={nome} onClick={aoTocar}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d={ICONES[icone]} />
       </svg>

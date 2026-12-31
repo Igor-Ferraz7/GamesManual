@@ -144,6 +144,12 @@ button {
   stroke-linejoin: round;
 }
 
+.botao.experimentar {
+  background: var(--amarelo);
+  color: var(--escuro);
+  box-shadow: 0 0 0 1.5px rgb(15 36 48 / 0.3);
+}
+
 .pular {
   position: relative;
   flex: 1;
@@ -467,4 +473,14 @@ button {
   background: var(--amarelo);
   color: inherit;
   font: 700 20px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.carregando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--claro);
+  color: var(--escuro);
+  font-size: 22px;
 }

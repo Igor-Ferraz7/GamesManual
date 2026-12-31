@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { BLOCOS, corDaFase, FASES, slides } from './slides'
+import { FERRAMENTAS } from './ferramentas/lista'
+import { BLOCOS, corDaFase, FASES, posicaoDoHash, slides } from './slides'
 
-type Props = { posicao: number; escolher: (i: number) => void; fechar: () => void }
+type Props = { posicao: number; escolher: (i: number, experimentar?: boolean) => void; fechar: () => void }
 
 export function Indice({ posicao, escolher, fechar }: Props) {
   const atual = useRef<HTMLButtonElement>(null)
@@ -50,6 +51,19 @@ export function Indice({ posicao, escolher, fechar }: Props) {
             </ul>
           </section>
         ))}
+        <section>
+          <h3>Experimentar</h3>
+          <ul>
+            {FERRAMENTAS.map((f) => (
+              <li key={f.id}>
+                <button onClick={() => escolher(posicaoDoHash(`#${f.slide}`), true)}>
+                  <i style={{ background: '#F5B81C' }} />
+                  <span>{f.nome}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
         <footer>Guia feito por fã, sem vínculo com a Grow</footer>
       </div>
     </div>
