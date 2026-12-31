@@ -33,7 +33,7 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
   await espera(100)
   await foto('01-regras')
   await pagina.getByLabel('Semente').fill(semente)
-  for (let i = 4; i < jogadores; i++) await botao('Mais: Jogadores, com você').click()
+  for (const cor of ['Verde', 'Amarelo'].slice(0, jogadores - 4)) await botao(`Próximo: ${cor}`).click()
   await botao('Começar').click()
   await pagina.locator('.mapa svg > g').waitFor()
   await u.certo('gira só em pé', u.girada, w < 600)
@@ -146,6 +146,11 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
       await botao('Atacar 1 vez').click()
       await pagina.locator('.dados-do-ataque:not([data-rolando])').waitFor()
       if (!i) await foto(`${e.rodada}-dados`)
+      await u.certo('botões do cartão livres', () => pagina.evaluate(() =>
+        [...document.querySelectorAll('.cartao button')].filter((b) => {
+          const r = b.getBoundingClientRect()
+          return [0.12, 0.5, 0.88].some((f) => !b.contains(document.elementFromPoint(r.x + r.width * f, r.y + r.height / 2)))
+        }).map((b) => b.innerText).join(', ')), '')
       let x = await estado()
       const perdas = e.casas[de].exercitos - x.casas[de].exercitos + (x.casas[para].dono === cor ? e.casas[para].exercitos - 1 : e.casas[para].exercitos - x.casas[para].exercitos)
       await u.certo('cada par tira 1', perdas, Math.min(3, e.casas[de].exercitos - 1, e.casas[para].exercitos))
@@ -235,6 +240,13 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
     e = await ateMinha()
   }
 
+  // Com os lugares sorteados, às vezes dá para vencer antes: a janela cobre os botões até escolher "Ver o mapa".
+  const venceu = await botao('Ver o mapa').count()
+  if (venceu) {
+    vistas.add('vitória')
+    await botao('Ver o mapa').click()
+  }
+
   // Gavetas
   for (const n of ['Objetivo', 'Diário', 'Partida']) {
     await botao(n).click()
@@ -242,12 +254,16 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
     await foto(`gaveta-${n}`)
     await u.certo(`${n} cabe`, () => pagina.locator('.gaveta .rolagem').evaluate((x) => x.scrollWidth <= x.clientWidth), true)
   }
+  if (venceu) return u.fechar().then(() => vistas)
   const antes = JSON.stringify(await estado())
   await pagina.reload()
   await botao(/^Continuar a partida/, false).click()
   await pagina.locator('.mapa svg > g').waitFor()
   await u.certo('recarregar continua de onde parou', async () => JSON.stringify(await estado()) === antes, true)
-  await u.certo('barra cabe', () => pagina.locator('.barra-do-jogo').evaluate((x) => x.scrollWidth <= x.clientWidth), true)
+  await u.certo('barra cabe', () => pagina.locator('.barra-do-jogo').evaluate((x) => {
+    const r = [...x.children].map((f) => [f.offsetLeft - (getComputedStyle(f).transform === 'none' ? 0 : f.offsetWidth / 2), f.offsetWidth]).sort((a, b) => a[0] - b[0])
+    return r[0][0] >= 0 && r.every(([l, w], i) => l + w <= (r[i + 1]?.[0] ?? x.clientWidth))
+  }), true)
   await u.fechar()
   return vistas
 }
@@ -372,8 +388,12 @@ async function cantos(w, h) {
     await pagina.getByRole('dialog').waitFor()
   })
   await foto('cantos-fim')
-  await u.certo('venceu', () => pagina.getByRole('dialog').innerText().then((t) => t.includes('Você venceu!')), true)
-  await pagina.getByRole('dialog').getByRole('button', { name: 'Nova partida' }).click()
+  await u.certo('venceu', () => pagina.getByRole('dialog').innerText().then((t) => /você venceu!/i.test(t)), true)
+  await botao('Ver o mapa').click()
+  await botao('Objetivo').click()
+  await u.certo('depois do fim dá para olhar tudo', () => pagina.locator('.gaveta').count(), 1)
+  await botao('Fechar').click()
+  await botao('Nova partida').click()
   await u.certo('volta para a configuração, sem partida velha', async () => (await botao('Começar').count()) + (await botao(/^Continuar/, false).count()), 1)
   await u.fechar()
   return new Set()
@@ -395,4 +415,5 @@ const cenas = [
 ]
 // Um número depois do endereço roda só aquela partida.
 const so = process.argv[3]
+process.on('exit', () => todas.size && console.log('Passou por:', [...todas].join(', ')))
 await rodar(4210, so ? [cenas[+so]] : cenas)

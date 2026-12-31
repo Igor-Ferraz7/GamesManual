@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Contador } from '../../comum/pecas'
 import { cores } from '../../comum/tabuleiro'
 import type { Config } from '../motor/estado'
 import { PADRAO, type Opcoes } from '../motor/tipos'
-import { NOME_DA_FORMA, Simbolo } from './Peca'
+import { Avatar, NOME_DA_FORMA, VIVA } from './Peca'
 
 type Escolha = { [K in keyof Opcoes]: { id: K; nome: string; explica: string; opcoes: [Opcoes[K], string][] } }[keyof Opcoes]
 const simNao: [boolean, string][] = [
@@ -30,17 +29,34 @@ const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 
 type Props = { comecar: (c: Config) => void; continuar?: () => void; rodada?: number }
 
+type Lugar = 'voce' | 'bot' | 'fora'
+const VOLTA: Lugar[] = ['fora', 'bot', 'voce']
+const NOME_DO_LUGAR: Record<Lugar, string> = { voce: 'Você', bot: 'Bot', fora: 'Fora' }
+
 export function Configurar({ comecar, continuar, rodada }: Props) {
-  const [quantos, setQuantos] = useState(4)
-  const [cor, setCor] = useState('azul')
+  const [lugares, setLugares] = useState<Record<string, Lugar>>(() =>
+    Object.fromEntries(cores.map((c, i) => [c.id, i === 0 ? 'voce' : i < 4 ? 'bot' : 'fora'])),
+  )
+  const [recado, setRecado] = useState('')
   const [semente, setSemente] = useState('')
   const [opcoes, setOpcoes] = useState(PADRAO)
+  const [verRegras, setVerRegras] = useState(false)
   const mudadas = ESCOLHAS.filter((x) => !igual(opcoes[x.id], PADRAO[x.id])).length
+  const quantos = Object.values(lugares).filter((l) => l !== 'fora').length
+
+  const trocar = (cor: string, passo: number) => {
+    if (lugares[cor] === 'voce') return setRecado('Para trocar a sua cor, escolha “Você” em outra.')
+    const novo = VOLTA[(VOLTA.indexOf(lugares[cor]) + passo + 3) % 3]
+    if (novo === 'fora' && quantos === 3) return setRecado('São no mínimo 3 jogadores.')
+    setRecado('')
+    const outros = novo === 'voce' ? Object.fromEntries(Object.entries(lugares).map(([c, l]) => [c, l === 'voce' ? 'bot' : l])) : lugares
+    setLugares({ ...(outros as typeof lugares), [cor]: novo })
+  }
 
   const jogar = () => {
-    const bots = cores.map((c) => c.id).filter((c) => c !== cor)
+    const cor = cores.find((c) => lugares[c.id] === 'voce')!.id
+    const mesa = cores.filter((c) => lugares[c.id] === 'bot').map((c) => ({ cor: c.id, humano: false }))
     // Você entra em qualquer lugar da mesa.
-    const mesa = bots.slice(0, quantos - 1).map((c) => ({ cor: c, humano: false }))
     mesa.splice(Math.floor(Math.random() * quantos), 0, { cor, humano: true })
     comecar({ jogadores: mesa, opcoes, semente: semente ? Number(semente) : Math.floor(Math.random() * 1e6) })
   }
@@ -49,34 +65,46 @@ export function Configurar({ comecar, continuar, rodada }: Props) {
     <main className="configurar">
       <header>
         <a href={import.meta.env.BASE_URL}>‹ Início</a>
-        <h1>Partida de teste</h1>
+        <h1>Escolha quem joga</h1>
+        {continuar && (
+          <button className="laranja" onClick={continuar}>
+            Continuar a partida
+            <small>{rodada === 1 ? '1ª rodada' : `Rodada ${rodada}`}</small>
+          </button>
+        )}
       </header>
-      {continuar && (
-        <button className="continuar" onClick={continuar}>
-          Continuar a partida
-          <small>{rodada === 1 ? '1ª rodada' : `Rodada ${rodada}`}</small>
+      <ul className="capsulas">
+        {cores.map((c) => (
+          <li key={c.id} data-lugar={lugares[c.id]} style={{ ['--cor' as string]: VIVA[c.id] }}>
+            <Avatar cor={c.id} />
+            <b title={`Peça: ${NOME_DA_FORMA[c.id]}`}>{c.nome}</b>
+            <div>
+              <button aria-label={`Anterior: ${c.nome}`} onClick={() => trocar(c.id, -1)}>
+                <svg viewBox="0 0 20 24" aria-hidden="true">
+                  <path d="M18 3v18L3 12z" />
+                </svg>
+              </button>
+              <output aria-label={c.nome}>{NOME_DO_LUGAR[lugares[c.id]]}</output>
+              <button aria-label={`Próximo: ${c.nome}`} onClick={() => trocar(c.id, 1)}>
+                <svg viewBox="0 0 20 24" aria-hidden="true">
+                  <path d="M2 3v18l15-9z" />
+                </svg>
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <footer>
+        <button className="regras" aria-expanded={verRegras} onClick={() => setVerRegras(!verRegras)}>
+          Regras que mudam conforme a edição{mudadas > 0 && ` (${mudadas} fora do padrão)`}
         </button>
-      )}
-      <section>
-        <h2>Sua cor</h2>
-        <div className="escolher-cor">
-          {cores.map((c) => (
-            <button key={c.id} aria-pressed={c.id === cor} onClick={() => setCor(c.id)} title={NOME_DA_FORMA[c.id]}>
-              <Simbolo cor={c.id} tamanho={34} />
-              {c.nome}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="mesa-de">
-        <Contador nome="Jogadores, com você" valor={quantos} min={3} max={6} mudar={setQuantos} cor="#1D5B7D" />
-        <button className="comecar" onClick={jogar}>
+        <p role="status">{recado}</p>
+        <button className={continuar ? 'aco' : 'laranja'} onClick={jogar}>
           {continuar ? 'Começar outra' : 'Começar'}
         </button>
-      </section>
-      <details>
-        <summary>Regras que mudam conforme a edição{mudadas > 0 && ` (${mudadas} fora do padrão)`}</summary>
-        <ul>
+      </footer>
+      {verRegras && (
+        <ul className="opcoes">
           {ESCOLHAS.map((x) => (
             <li key={x.id}>
               <label>
@@ -103,7 +131,7 @@ export function Configurar({ comecar, continuar, rodada }: Props) {
             </label>
           </li>
         </ul>
-      </details>
+      )}
     </main>
   )
 }

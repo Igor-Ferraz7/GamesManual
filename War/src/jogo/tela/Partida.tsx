@@ -3,14 +3,15 @@ import { avioes, de, em, exercitos, O_, plural } from '../../comum/artigos'
 import { Mapa, type ControleDoMapa } from '../../comum/Mapa'
 import { AMARELO, Contador, Dado, DadoAzul, por, useRolagem, VERMELHO } from '../../comum/pecas'
 import { chanceDeConquistar, estragoMedio } from '../../comum/regras'
-import { continente, cores, doContinente, fronteira, nome, territorio, territorios } from '../../comum/tabuleiro'
+import { continente, doContinente, fronteira, nome, territorio, territorios } from '../../comum/tabuleiro'
 import { useMedidas } from '../../comum/Tela'
 import { atual, cabemEm, dele, faltaColocar, jogador, MAO, nomeDaCor, objetivoAtual, podemSair } from '../motor/estado'
 import { porQueNao } from '../motor/porQueNao'
 import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
 import { nomeDaCarta } from '../professor/diario'
 import { Gaveta, type Aba } from './Gaveta'
-import { Peca, Simbolo } from './Peca'
+import { Etiquetas, Relevo } from './Cena'
+import { Alvo, APAGADA, Avatar, Caderno, Leque, Marcha, Mira, Mostrador, Peca, Soldados, VIVA } from './Peca'
 import { eu as quemSou, minhaVez, usePartida, type Partida as TPartida, type Ritmo } from './usePartida'
 
 type Atacou = Extract<Evento, { tipo: 'atacou' }>
@@ -18,16 +19,10 @@ type Bombardeou = Extract<Evento, { tipo: 'bombardeou' }>
 type Ultimo = { terra: Atacou; vezes: number; euPerdi: number; elePerdeu: number } | { ar: Bombardeou }
 
 const FASES = [
-  { id: 'receber', nome: 'Receber', cor: '#2F9E4B' },
-  { id: 'atacar', nome: 'Atacar', cor: '#D7352B' },
-  { id: 'deslocar', nome: 'Remanejar', cor: '#1D63B0' },
+  { id: 'receber', nome: 'Receber', faz: 'Receber exércitos', Icone: Soldados },
+  { id: 'atacar', nome: 'Atacar', faz: 'Atacar', Icone: Mira },
+  { id: 'deslocar', nome: 'Remanejar', faz: 'Remanejar', Icone: Marcha },
 ] as const
-
-/** Mistura com cinza, para apagar o que não dá para escolher agora. */
-const apagar = (hex: string) =>
-  '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.3 + [201, 214, 216][(i - 1) / 2] * 0.7).toString(16).padStart(2, '0')).join('')
-const CLARA = Object.fromEntries(cores.map((c) => [c.id, c.territorio]))
-const APAGADA = Object.fromEntries(cores.map((c) => [c.id, apagar(c.territorio)]))
 
 /** O cartão fica do lado contrário de onde a jogada acontece. */
 const xs = territorios.map((t) => t.ficha[0])
@@ -248,28 +243,31 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
   const pintar = useMemo(
     () => (id: string) => {
       const { dono } = c(id)
-      if (!dono) return !possiveis || possiveis.has(id) ? '#ffffff' : '#c9d6d8'
-      return !possiveis || possiveis.has(id) ? CLARA[dono] : APAGADA[dono]
+      if (!dono) return !possiveis || possiveis.has(id) ? '#8f9bb8' : '#2a3157'
+      return !possiveis || possiveis.has(id) ? VIVA[dono] : APAGADA[dono]
     },
     [e, possiveis],
   )
 
-  const pecas = (px: number) =>
-    territorios.map((t) => {
+  const donos = territorios.map((t) => c(t.id).dono ?? '')
+  const pecas = (px: number) => [
+    <Etiquetas key="etiquetas" px={px} />,
+    ...territorios.map((t) => {
       const { dono, exercitos: n } = c(t.id)
       return (
         <g key={t.id} transform={`translate(${t.ficha[0]} ${t.ficha[1]}) scale(${px * 0.95})`}>
           {t.centro && (
-            <g transform="translate(11 -11)">
-              <circle r="6.5" fill="#fff" stroke="#0F2430" strokeWidth="1.8" />
-              <path d="M0-6.5V6.5M-6.5 0H6.5" stroke="#0F2430" strokeWidth="1.4" />
+            <g transform="translate(11.5 -11)">
+              <circle r="6.5" fill="#fff" stroke="#0a1033" strokeWidth="1.8" />
+              <path d="M0-6.5V6.5M-6.5 0H6.5" stroke="#0a1033" strokeWidth="1.4" />
               <circle r="2.2" fill="#D7352B" />
             </g>
           )}
           {dono && <Peca cor={dono} numero={n} />}
         </g>
       )
-    })
+    }),
+  ]
 
   // Fim de vez
   const mao = jogador(e, eu).cartas.length
@@ -280,6 +278,8 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     return { nome: 'Encerrar a vez', acao: () => tentar({ tipo: 'encerrarVez' }) }
   })()
 
+  const abrir = (a: Aba) => setGaveta(gaveta === a ? null : a)
+  const ordem = (cor: string) => e.jogadores.findIndex((j) => j.cor === cor) + (cor ? 0 : 99)
   const alvoDaCarta = e.bombardeio?.alvo
   const cartao = cartaoDeAcao()
   const emJogo = e.conquista
@@ -294,7 +294,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
   const lado = minha ? ladoDoCartao(emJogo) : 'esquerda'
 
   return (
-    <div className="partida">
+    <div className="partida" style={{ ['--cor' as string]: VIVA[e.vencedor?.cor ?? atual(e).cor] }}>
       <div className="campo" data-lado={lado}>
         <Mapa
           controle={mapa}
@@ -306,12 +306,13 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           fortes={[origem, alvo, par, alvoDaCarta, e.conquista?.para].filter((x) => x != null)}
           nomes={[origem, alvo, par, alvoDaCarta].filter((x) => x != null)}
           pecas={pecas}
+          fundo={<Relevo donos={donos.join()} />}
         />
       </div>
-      <button className="ordem" aria-label="Jogadores" onClick={() => setGaveta(gaveta === 'mesa' ? null : 'mesa')}>
+      <button className="ordem" aria-label="Jogadores" onClick={() => abrir('mesa')}>
         {e.jogadores.map((j, i) => (
           <span key={j.cor} data-vez={i === e.vez && e.fase !== 'fim'} data-fora={!j.vivo}>
-            <svg viewBox="-14 -14 28 28" role="img" aria-label={`${nomeDaCor(j.cor)}: ${dele(e, j.cor).length} territórios`}>
+            <svg viewBox="-14 -14 28 30" role="img" aria-label={`${nomeDaCor(j.cor)}: ${dele(e, j.cor).length} territórios`}>
               <Peca cor={j.cor} numero={dele(e, j.cor).length} />
             </svg>
             {j.humano && <small>você</small>}
@@ -320,8 +321,11 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
       </button>
 
       {cartao && (
-        <div className="cartao" data-lado={lado} aria-live="polite">
-          {cartao}
+        <div className="lugar-do-cartao" data-lado={lado}>
+          <div className="cartao" aria-live="polite">
+            {cartao}
+          </div>
+          <i />
         </div>
       )}
 
@@ -332,51 +336,60 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
       )}
 
       <nav className="barra-do-jogo">
-        <button className="menu" aria-label="Partida" onClick={() => setGaveta(gaveta === 'mesa' ? null : 'mesa')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
+        <button className="mostrador" aria-label="Partida" onClick={() => abrir('mesa')}>
+          <Mostrador donos={[...donos].sort((a, b) => ordem(a) - ordem(b))} />
         </button>
-        {minha && e.etapa !== 'preparacao' ? (
-          <ol className="trilha">
-            {FASES.map((f) => (
-              <li key={f.id} aria-current={f.id === e.fase ? 'step' : undefined} style={{ ['--cor' as string]: f.cor }}>
-                {f.nome}
-                {f.id === 'receber' && e.fase === 'receber' && falta > 0 && <b>{falta}</b>}
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="de-quem">
-            <Simbolo cor={atual(e).cor} />
-            {e.fase === 'fim' ? 'Fim da partida' : minha ? 'Você escolhe' : `Vez do ${nomeDaCor(atual(e).cor)}`}
-          </p>
-        )}
-        <span className="espaco" />
-        <button aria-pressed={gaveta === 'cartas'} onClick={() => setGaveta(gaveta === 'cartas' ? null : 'cartas')}>
-          Cartas <b>{mao}</b>
-        </button>
-        <button aria-pressed={gaveta === 'objetivo'} onClick={() => setGaveta(gaveta === 'objetivo' ? null : 'objetivo')}>
-          Objetivo
-        </button>
-        <button aria-pressed={gaveta === 'diario'} onClick={() => setGaveta(gaveta === 'diario' ? null : 'diario')}>
-          Diário
-        </button>
-        {e.fase === 'fim' ? (
-          <button className="principal" onClick={sair}>
-            Nova partida
-          </button>
-        ) : minha && e.etapa !== 'preparacao' ? (
-          <button className="principal" disabled={rolando} data-pronto={!(e.fase === 'receber' && falta)} onClick={principal.acao}>
-            {principal.nome}
-          </button>
-        ) : (
-          !minha && (
+        <div className="painel">
+          <Avatar cor={atual(e).cor} />
+          <div className="miolo">
+            <b>{e.fase === 'fim' ? 'Fim da partida' : minha ? 'Sua vez' : `Vez do ${nomeDaCor(atual(e).cor)}`}</b>
+            <ol className="trilha">
+              {FASES.map(({ id, nome, Icone }) => (
+                <li key={id} aria-label={nome} aria-current={e.etapa !== 'preparacao' && id === e.fase ? 'step' : undefined}>
+                  <Icone />
+                </li>
+              ))}
+            </ol>
+            <span>{e.fase === 'fim' ? 'Acabou' : e.etapa === 'preparacao' ? 'Escolher territórios' : FASES.find((f) => f.id === e.fase)?.faz}</span>
+          </div>
+          {e.fase === 'fim' ? (
+            <button className="principal" onClick={sair}>
+              Nova partida
+            </button>
+          ) : !minha ? (
             <button className="principal" onClick={pular}>
               Pular
             </button>
-          )
-        )}
+          ) : e.etapa === 'preparacao' ? (
+            <span className="principal">
+              <Soldados />
+            </span>
+          ) : falta && e.fase === 'receber' ? (
+            <button className="principal" data-pronto={false} aria-label={principal.nome} onClick={principal.acao}>
+              <Soldados />
+              <b>×{falta}</b>
+            </button>
+          ) : (
+            <button className="principal" disabled={rolando} data-pronto onClick={principal.acao}>
+              {principal.nome}
+            </button>
+          )}
+        </div>
+        <div className="atalhos">
+          <button aria-label="Diário" aria-pressed={gaveta === 'diario'} onClick={() => abrir('diario')}>
+            <Caderno />
+            Diário
+          </button>
+          <button aria-label={`Cartas: ${mao}`} aria-pressed={gaveta === 'cartas'} onClick={() => abrir('cartas')}>
+            <Leque />
+            <b>{mao}</b>
+            Cartas
+          </button>
+          <button aria-label="Objetivo" aria-pressed={gaveta === 'objetivo'} onClick={() => abrir('objetivo')}>
+            <Alvo />
+            Objetivo
+          </button>
+        </div>
       </nav>
 
       {gaveta && (
@@ -432,7 +445,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
         <>
           {ultimo && <Resultado ultimo={ultimo} face={face} />}
           <h3>{O_(para)} é sua conquista!</h3>
-          <Contador nome={`Quantos entram? Até ${max}`} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} cor="#1E7A38" />
+          <Contador nome={`Quantos entram? Até ${max}`} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} />
           <button className="forte" onClick={() => tentar({ tipo: 'moverConquista', quantidade: Math.min(quantos, max) })}>
             Mover
           </button>
@@ -462,7 +475,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           <h3>
             {nome(origem)} → {nome(alvo)}
           </h3>
-          <Contador nome="Quantos vão" valor={quantos} min={1} max={max} mudar={setQuantos} cor="#1D63B0" />
+          <Contador nome="Quantos vão" valor={quantos} min={1} max={max} mudar={setQuantos} />
           <div className="lado-a-lado">
             <button className="forte" onClick={() => tentar({ tipo: 'transportar', cartas: levar, de: origem, para: alvo, quantidade: quantos }) && limpar()}>
               Transportar
@@ -498,7 +511,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
             <h3>
               {nome(alvo)}, com {c(alvo).exercitos}
             </h3>
-            <Contador nome={`Aviões, da base (${base})`} valor={n} min={1} max={base} mudar={setQuantos} cor="#1D63B0" />
+            <Contador nome={`Aviões, da base (${base})`} valor={n} min={1} max={base} mudar={setQuantos} />
             <p className="dica">Tira {estragoMedio(n, c(alvo).exercitos).toFixed(1).replace('.', ',')} em média. Sempre sobra 1.</p>
             <div className="lado-a-lado">
               <button className="forte" onClick={() => bombardear({ tipo: 'bombardear', alvo, avioes: n })}>
@@ -575,7 +588,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           <h3>
             {nome(origem)} → {nome(alvo)}
           </h3>
-          <Contador nome={a.tipo === 'voar' ? 'Voando, de Centro para Centro' : 'Quantos andam'} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} cor="#1D63B0" />
+          <Contador nome={a.tipo === 'voar' ? 'Voando, de Centro para Centro' : 'Quantos andam'} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} />
           <div className="lado-a-lado">
             <button className="forte" onClick={() => tentar(a) && limpar()}>
               {a.tipo === 'voar' ? 'Voar' : 'Mover'}
@@ -723,7 +736,7 @@ function Fim({ estado, eu, ver, sair }: { estado: Estado; eu: string; ver: () =>
   return (
     <div className="fim" role="dialog" aria-modal="true" aria-label="Fim da partida">
       <div>
-        <Simbolo cor={cor} tamanho={64} />
+        <Avatar cor={cor} />
         <h2>{cor === eu ? 'Você venceu!' : `${nomeDaCor(cor)} venceu`}</h2>
         <p>
           {motivo === 'objetivo'

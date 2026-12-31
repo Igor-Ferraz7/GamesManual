@@ -40,6 +40,8 @@ type Props = {
   aoSegurar?: (id: string) => void
   /** Peças por cima do mapa, no lugar das marcas de Centro. `px` é 1 pixel da tela. */
   pecas?: (px: number) => ReactNode
+  /** No lugar do mar claro e da sombra. */
+  fundo?: ReactNode
   /** Largura do cartão que fica por cima de um dos lados. */
   margem?: number
   /** Continente mostrado de perto ao abrir. */
@@ -82,7 +84,7 @@ const juntar = (cs: Caixa[]): Caixa => ({
 })
 
 /** Mapa com toque, pinça, arraste e roda do mouse. Serve ao guia e ao jogo. */
-export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar, pecas, margem = 0, foco, controle, rotulo }: Props) {
+export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar, pecas, fundo, margem = 0, foco, controle, rotulo }: Props) {
   const medidas = useMedidas()
   const caixaRef = useRef<HTMLDivElement>(null)
   const grupo = useRef<SVGGElement>(null)
@@ -270,6 +272,14 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar
   )
   const comNome = new Set(nomes)
   const perto = zoom.s * base > 0.95
+  const nomesNoMapa = territorios.map((t) =>
+    perto || comNome.has(t.id) ? (
+      // Com peça, o nome vai embaixo dela (em cima, no extremo sul): o número nunca fica tapado.
+      <text key={t.id} x={pecas ? t.ficha[0] : t.rotulo[0]} y={pecas ? t.ficha[1] + (t.ficha[1] > 100 ? -17 : 26) * px : t.rotulo[1]} fontSize={(comNome.has(t.id) ? 15 : 13) * px} strokeWidth={3.5 * px}>
+        {t.nome}
+      </text>
+    ) : null,
+  )
 
   return (
     <div
@@ -282,7 +292,7 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar
     >
       <svg width={a.largura} height={a.altura} role="img" aria-label={rotulo}>
         <g ref={grupo} transform={matriz(zoom)}>
-          <Fundo />
+          {fundo ?? <Fundo />}
           {/* Área de toque de 44 px para quem é pequeno. Fica embaixo: tocar no vizinho vale o vizinho. */}
           {territorios.map((t) => {
             const c = caixa(t.id)
@@ -305,6 +315,8 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar
             ))}
           </g>
           {trajeto && trajeto.length > 1 && <Trajeto ids={trajeto} px={px} />}
+          {/* Os nomes ficam atrás das peças: número nenhum pode sumir. */}
+          {pecas && nomesNoMapa}
           {pecas
             ? <g className="pecas">{pecas(px)}</g>
             : territorios.map((t) =>
@@ -316,13 +328,7 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar
               </g>
             ) : null,
           )}
-          {territorios.map((t) =>
-            perto || comNome.has(t.id) ? (
-              <text key={t.id} x={t.rotulo[0]} y={t.rotulo[1]} fontSize={(comNome.has(t.id) ? 15 : 13) * px} strokeWidth={3.5 * px}>
-                {t.nome}
-              </text>
-            ) : null,
-          )}
+          {!pecas && nomesNoMapa}
         </g>
       </svg>
       {pecas && (zoom.s > 1.05 || Math.abs(zoom.x - inteiro.x) > 20) && (

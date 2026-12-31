@@ -26,6 +26,7 @@ O que fazer e em que ordem: `plano-1-guia-interativo.md` e `plano-2-jogo-com-bot
 - Nada fora de `.rolagem` e `.camada-inicio` pode rolar: use `overflow: clip` e não use `scrollIntoView`.
 - Celular em pé: `Tela` (`src/comum/Tela.tsx`) gira tudo por CSS. Dentro dela, use `@container`, não `@media`, e converta toques com `paraLocal`.
 - No jogo, o cartão de ação fica do lado contrário da jogada e nunca tapa a origem nem os alvos (`mostrar` em `Mapa.tsx`; `npm run jogar` confere).
+- Visual do jogo: inspirado no War online (mar escuro, continentes em neon, relevo, painéis de metal), com desenho todo nosso: `Peca.tsx` (cores, peões, ícones) e `Cena.tsx` (relevo e etiquetas). Não copiar logo, soldados nem imagens da Grow.
 - Toque inválido nunca é mudo: o texto vem de `porQueNao`. O que é segredo de outro jogador não aparece no diário.
 - No guia, territórios e objetivo marcados ficam só na memória: nem `localStorage`, nem endereço.
 - Botão que muda de função no mesmo lugar espera um instante antes de aceitar toque.

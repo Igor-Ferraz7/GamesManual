@@ -3,12 +3,12 @@ import { avioes, em, exercitos, o, plural } from '../../comum/artigos'
 import { carta } from '../../comum/cartas'
 import { condicoes } from '../../comum/objetivos'
 import { alternarTelaCheia, temTelaCheia, useTelaCheia } from '../../comum/telaCheia'
-import { nome, territorio } from '../../comum/tabuleiro'
+import { caixa as contorno, continente, nome, territorio } from '../../comum/tabuleiro'
 import { caixa, dele, jogador, nomeDaCor, objetivoAtual, objetivoPorId } from '../motor/estado'
 import { valorDasCartas } from '../motor/porQueNao'
 import type { Acao, Estado } from '../motor/tipos'
 import { nomeDaCarta, type Linha } from '../professor/diario'
-import { ficha, Simbolo } from './Peca'
+import { Avatar, VIVA } from './Peca'
 import type { Ritmo } from './usePartida'
 
 export type Aba = 'cartas' | 'objetivo' | 'diario' | 'mesa'
@@ -43,6 +43,25 @@ export function Gaveta(p: Props) {
         {p.aba === 'mesa' && <Mesa {...p} />}
       </div>
     </aside>
+  )
+}
+
+/** O desenho dos territórios da carta, com o Centro marcado. */
+function Silhuetas({ ids }: { ids: string[] }) {
+  const cs = ids.map(contorno)
+  const maior = Math.max(...cs.map((c) => Math.max(c.x1 - c.x0, c.y1 - c.y0)))
+  return (
+    <span className="silhuetas" aria-hidden="true">
+      {ids.map((id, i) => {
+        const { x0, x1, y0, y1 } = cs[i]
+        const lado = Math.max(x1 - x0, y1 - y0, maior * 0.55)
+        return (
+          <svg key={id} viewBox={`${(x0 + x1 - lado) / 2} ${(y0 + y1 - lado) / 2} ${lado} ${lado}`}>
+            <path d={territorio(id).path} fill={continente(territorio(id).continente).cor} />
+          </svg>
+        )
+      })}
+    </span>
   )
 }
 
@@ -88,6 +107,7 @@ function Cartas({ estado, eu, fazer, transportar }: Props) {
                 data-tipo={x.tipo}
                 onClick={() => setMarcadas(validas.includes(c) ? validas.filter((y) => y !== c) : [...validas, c])}
               >
+                {x.territorios && <Silhuetas ids={x.territorios} />}
                 {nomeDaCarta(c)}
                 {x.tipo === 'continente' && <small>1 território de lá</small>}
               </button>
@@ -102,7 +122,7 @@ function Cartas({ estado, eu, fazer, transportar }: Props) {
           {carta(terras[0]).territorios!.map((t) => (
             <li key={t}>
               <button
-                style={{ borderColor: ficha(estado.casas[t].dono!) }}
+                style={{ borderColor: VIVA[estado.casas[t].dono!] }}
                 onClick={() => fazer({ tipo: meu(t) ? 'cartaExercito' : 'cartaAviao', carta: terras[0], territorio: t, numericas })}
               >
                 {meu(t) ? `${exercitos(total)} ${em(t)}` : `${avioes(total)} contra ${o(t)}`}
@@ -118,7 +138,7 @@ function Cartas({ estado, eu, fazer, transportar }: Props) {
           <ul className="usos">
             {rotas.map(([a, b]) => (
               <li key={a + b}>
-                <button style={{ borderColor: ficha(eu) }} onClick={() => transportar([terras[0], terras[1]], a, b)}>
+                <button style={{ borderColor: VIVA[eu] }} onClick={() => transportar([terras[0], terras[1]], a, b)}>
                   {nome(a)} → {nome(b)}
                   <small>
                     {exercitos(estado.casas[a].exercitos)} {em(a)}
@@ -179,7 +199,7 @@ function Diario({ diario }: Props) {
         .reverse()
         .map((l, i) => (
           <li key={diario.length - i} data-destaque={l.destaque}>
-            <i style={{ background: l.cor ? ficha(l.cor) : 'transparent' }} />
+            <i style={{ background: l.cor ? VIVA[l.cor] : 'transparent' }} />
             {l.texto}
           </li>
         ))}
@@ -196,7 +216,7 @@ function Mesa({ estado, eu, ritmo, mudarRitmo, sair }: Props) {
           const ids = dele(estado, j.cor)
           return (
             <li key={j.cor} data-fora={!j.vivo}>
-              <Simbolo cor={j.cor} tamanho={30} />
+              <Avatar cor={j.cor} />
               <span>
                 <b>{j.cor === eu ? 'Você' : nomeDaCor(j.cor)}</b>
                 <small>

@@ -246,7 +246,8 @@ async function versaoNova() {
   versao = 2
   await u.pagina.reload()
   await u.pagina.locator('.inicio').waitFor()
-  await aviso.waitFor()
+  // O registro espera a primeira tela e ainda baixa o site inteiro: com a máquina ocupada, demora.
+  await aviso.waitFor({ timeout: 20000 })
   await u.foto('versao-nova')
   await Promise.all([u.pagina.waitForNavigation(), aviso.tap()])
   await u.certo('atualizou', () => u.pagina.evaluate(() => caches.keys().then((k) => k.join())), 'war2-teste2')
