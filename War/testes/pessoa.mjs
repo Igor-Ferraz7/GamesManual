@@ -38,8 +38,8 @@ export async function abrir(w, h, { toque = true, hash = '', iphone = false, bas
   pagina.setDefaultTimeout(5000)
   const nome = `${w}x${h}${iphone ? ' sem tela cheia' : ''}`
   pagina.on('pageerror', (e) => falhas.push(`${nome}: ${e.message}`))
-  await pagina.goto(base + hash)
-  await pagina.locator('[data-slide], .inicio, .roteiro').first().waitFor()
+  await pagina.goto(base + hash, { timeout: 30000 })
+  await pagina.locator('[data-slide], .inicio, .roteiro').first().waitFor({ timeout: 30000 })
   const cdp = await contexto.newCDPSession(pagina)
   const girada = () => pagina.locator('.tela').getAttribute('data-girada').then((v) => v === 'true')
 

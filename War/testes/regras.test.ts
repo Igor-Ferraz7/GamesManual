@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import parece from '../war2-base/slides/paginas/42-c-parece.html?raw'
 import referencia from '../war2-base/dados/referencia-de-chances.json'
 import { condicoes, objetivos, resumo } from '../src/comum/objetivos'
 import { chanceDeConquistar, comparar, estragoMedio, receber, rolarAr, rolarTerra, umaJogada } from '../src/comum/regras'
@@ -19,7 +20,18 @@ describe('fronteiras', () => {
       }
   })
 
-  it('confere com os slides "Parece vizinho"', () => {
+  it('responde o mesmo que o slide "Parece vizinho, mas não é"', () => {
+    const texto = parece.replace(/<[^>]+>/g, '|').replace(/\s+/g, ' ')
+    const pares = [...texto.matchAll(/([^|]+) e ([^|]+)\|[| ]*Não encostam\. Passe (?:pel[ao]|por) ([^.]+)\./g)]
+    const id = (n: string) => territorios.find((t) => t.nome === n.trim())!.id
+    expect(pares).toHaveLength(10)
+    for (const [, a, b, por] of pares) {
+      expect(fronteira(id(a), id(b)), `${a} e ${b}`).toBeUndefined()
+      expect(entre(id(a), id(b)), `${a} e ${b}`).toContain(id(por))
+    }
+  })
+
+  it('casos que confundem', () => {
     expect(entre('vietna', 'sumatra')).toContain('india')
     expect(entre('congo', 'madagascar')).toContain('sudao')
     expect(fronteira('orientemedio', 'china')).toBeUndefined()

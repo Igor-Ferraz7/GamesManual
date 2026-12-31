@@ -22,7 +22,8 @@ export function Atualizacao() {
       pronta()
       sw.addEventListener('statechange', pronta)
     }
-    navigator.serviceWorker
+    // São uns 4 MB: espera a primeira tela ficar pronta para não disputar a rede com ela.
+    const guardar = () => navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' })
       .then((r) => {
         registro = r
@@ -30,9 +31,11 @@ export function Atualizacao() {
         r.addEventListener('updatefound', () => esperar(r.installing))
       })
       .catch(() => {}) // sem isso o site só não funciona sem internet
+    const espera = setTimeout(guardar, navigator.serviceWorker.controller ? 0 : 2500)
     navigator.serviceWorker.addEventListener('controllerchange', trocou)
     document.addEventListener('visibilitychange', conferir)
     return () => {
+      clearTimeout(espera)
       navigator.serviceWorker.removeEventListener('controllerchange', trocou)
       document.removeEventListener('visibilitychange', conferir)
     }
