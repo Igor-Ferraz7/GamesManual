@@ -172,7 +172,9 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
     }
   }
   async function botaoMundo() {
-    if (await botao('Ver tudo').count()) await botao('Ver tudo').click()
+    // Ao mudar de fase o mapa volta sozinho, e o botão pode sumir antes do toque.
+    if (await botao('Ver tudo').count()) await botao('Ver tudo').click({ timeout: 600 }).catch(() => {})
+    await u.certo('mundo inteiro à vista', () => botao('Ver tudo').count(), 0)
     await espera(330)
   }
 

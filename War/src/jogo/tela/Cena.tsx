@@ -3,13 +3,33 @@ import { continentes, doContinente, territorios } from '../../comum/tabuleiro'
 import { APAGADA, LADO, misturar } from './Peca'
 
 const FUNDURA = 7
-const NEON = continentes.map((c) => ({
-  id: c.id,
-  cor: misturar(c.cor, '#ffffff', 0.12),
-  d: doContinente(c.id)
-    .map((t) => t.path)
-    .join(''),
-}))
+
+/** Tira os pontos colados uns nos outros. Contorno grosso não mostra a diferença, e o zoom fica leve. */
+const simples = (path: string, folga: number) =>
+  path
+    .split('Z')
+    .filter(Boolean)
+    .map((anel) => {
+      const pontos = anel.slice(1).split('L').map((p) => p.split(',').map(Number))
+      let u = pontos[0]
+      const ficam = pontos.filter((p, i) => {
+        if (i && Math.hypot(p[0] - u[0], p[1] - u[1]) < folga) return false
+        u = p
+        return true
+      })
+      return ficam.length > 2 ? `M${ficam.map((p) => p.join()).join('L')}Z` : ''
+    })
+    .join('')
+
+const NEON = continentes.map((c) => {
+  const ts = doContinente(c.id)
+  return {
+    id: c.id,
+    cor: misturar(c.cor, '#ffffff', 0.12),
+    brilho: ts.map((t) => simples(t.path, 9)).join(''),
+    d: ts.map((t) => simples(t.path, 1.6)).join(''),
+  }
+})
 
 /** Embaixo dos territórios: brilho e contorno de cada continente, e a lateral em relevo na cor do dono. */
 export const Relevo = memo(
@@ -18,7 +38,7 @@ export const Relevo = memo(
     return (
       <g strokeLinejoin="round" pointerEvents="none">
         {NEON.map((n) => (
-          <path key={n.id} d={n.d} transform="translate(0 3)" fill="none" stroke={n.cor} strokeWidth="19" opacity=".16" />
+          <path key={n.id} d={n.brilho} transform="translate(0 3)" fill="none" stroke={n.cor} strokeWidth="19" strokeOpacity=".16" />
         ))}
         {NEON.map((n) => (
           <g key={n.id} fill={n.cor} stroke={n.cor} strokeWidth="6.5">
@@ -27,7 +47,7 @@ export const Relevo = memo(
           </g>
         ))}
         {[...new Set(lista)].map((dono) => {
-          const d = territorios.flatMap((t, i) => (lista[i] === dono ? t.path : [])).join('')
+          const d = territorios.flatMap((t, i) => (lista[i] === dono ? simples(t.path, 1.2) : [])).join('')
           const cor = LADO[dono] ?? APAGADA.branco
           return (
             <g key={dono} fill={cor}>
