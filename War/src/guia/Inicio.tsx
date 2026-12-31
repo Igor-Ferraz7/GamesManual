@@ -15,6 +15,9 @@ export function Inicio({ abrir, abrirIndice, abrirRoteiro, verPassos }: Props) {
   return (
     <main className="inicio">
       <header>
+        <a className="jogos" href={`${import.meta.env.BASE_URL}../`} aria-label="Escolher outro jogo">
+          ← Jogos
+        </a>
         <h1>WAR II</h1>
         <BotaoTelaCheia verPassos={verPassos} rotulo />
       </header>

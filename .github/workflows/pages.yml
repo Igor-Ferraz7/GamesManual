@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: War/package-lock.json
+          cache-dependency-path: '*/package-lock.json'
       - run: npm ci
         working-directory: War
       # Se os testes falharem, não publica.
@@ -31,10 +31,16 @@ jobs:
         working-directory: War
       - run: npm run build
         working-directory: War
-      # Raiz do site + uma pasta por jogo.
+      # A raiz: escolha do jogo, Say My Name e placar. Usa peças do War, por isso vem depois dele.
+      - run: npm ci
+        working-directory: site
+      - run: npm test
+        working-directory: site
+      - run: npm run build
+        working-directory: site
       - run: |
           mkdir _site
-          cp -r site/. _site/
+          cp -r site/dist/. _site/
           cp -r War/dist _site/war
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

@@ -3,8 +3,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
-/** Depois de montar o site, grava um service worker com a lista de todos os arquivos. */
-export function semInternet(): Plugin {
+/** `nome` separa os arquivos guardados de cada site: todos moram no mesmo endereço.
+ * Depois de montar o site, grava um service worker com a lista de todos os arquivos. */
+export function semInternet(nome = 'war2'): Plugin {
   let pasta = ''
   let base = '/'
   return {
@@ -24,7 +25,7 @@ export function semInternet(): Plugin {
       const versao = soma.digest('hex').slice(0, 12)
       writeFileSync(
         join(pasta, 'sw.js'),
-        `const VERSAO = 'war2-${versao}'
+        `const VERSAO = '${nome}-${versao}'
 const BASE = ${JSON.stringify(base)}
 const ARQUIVOS = ${JSON.stringify(arquivos)}
 
@@ -38,7 +39,7 @@ self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches
       .keys()
-      .then((ks) => Promise.all(ks.filter((k) => k.startsWith('war2-') && k !== VERSAO).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith('${nome}-') && k !== VERSAO).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   ),
 )

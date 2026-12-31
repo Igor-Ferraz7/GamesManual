@@ -1,9 +1,11 @@
 # GamesManual
 
-Guias e jogos de tabuleiro no navegador. Cada jogo fica na sua pasta.
+Manuais, placares e partidas de teste no navegador. Comece por https://igor-ferraz7.github.io/GamesManual/
 
 | Jogo | Pasta | Endereço |
 |---|---|---|
-| WAR II | [`War/`](War/) | https://igor-ferraz7.github.io/GamesManual/war/ |
+| WAR II: manual e jogo contra bots | [`War/`](War/) | https://igor-ferraz7.github.io/GamesManual/war/ |
+| Say My Name: manual e placar ao vivo | [`site/src/smn/`](site/src/smn/) | https://igor-ferraz7.github.io/GamesManual/say-my-name/ |
+| Placar para qualquer jogo | [`site/src/placar/`](site/src/placar/) | https://igor-ferraz7.github.io/GamesManual/placar/ |
 
-Feito por fã, sem vínculo com a Grow.
+Feito por fã, sem vínculo com a Grow, a Buró ou outras editoras.

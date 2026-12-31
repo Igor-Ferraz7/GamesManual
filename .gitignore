@@ -2,5 +2,6 @@ node_modules/
 dist/
 _site/
 War/fotos/
+site/fotos/
 # material de origem: já está descompactado em War/war2-base/
 War/war2-base.zip
