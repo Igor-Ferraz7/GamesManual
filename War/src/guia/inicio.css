@@ -233,4 +233,15 @@
   .acoes .principal {
     flex-basis: 100%;
   }
+  /* Dois botões, uma linha: o rodapé continua à vista. */
+  .partida .acoes {
+    flex-wrap: nowrap;
+  }
+  .partida .acoes .principal {
+    flex: 1;
+  }
+  .partida .acoes a {
+    padding: 0 12px;
+    font-size: 19px;
+  }
 }

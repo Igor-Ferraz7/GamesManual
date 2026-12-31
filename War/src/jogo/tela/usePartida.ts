@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { gravar, ler } from '../../comum/guardar'
+import type { Cenario } from '../cenarios/laboratorio'
 import { decidir } from '../bots/decidir'
 import { aplicar } from '../motor/aplicar'
 import { atual, criarPartida, type Config } from '../motor/estado'
@@ -15,6 +16,8 @@ export type Partida = {
   aulas?: string[]
   /** Situação do laboratório: não é guardada e pode desfazer tudo. */
   cenario?: string
+  /** Só no laboratório: tudo que aconteceu, para saber se a tarefa foi feita. */
+  eventos?: Evento[]
 }
 const LINHAS = 400
 
@@ -49,12 +52,18 @@ function seguir(antes: Partida, estado: Estado, eventos: Evento[]): Partida {
     estado,
     diario: [...antes.diario, ...eventos.flatMap((x) => contar(x, cor) ?? [])].slice(-LINHAS),
     aulas: [...(antes.aulas ?? []), ...novas],
+    eventos: antes.cenario ? [...(antes.eventos ?? []), ...eventos] : undefined,
   }
 }
 
 export function novaPartida(c: Config): Partida {
   const { estado, eventos } = criarPartida(c)
   return seguir({ estado, diario: [] }, estado, eventos)
+}
+
+export function novoCenario(c: Cenario): Partida {
+  const { estado, eventos } = c.montar()
+  return { ...seguir({ estado, diario: [], cenario: c.id }, estado, eventos), aulas: [] }
 }
 
 /** A última partida, se for desta versão. Dado estranho no aparelho não pode travar o jogo. */
@@ -92,13 +101,15 @@ export function usePartida(inicial: Partida, ritmo: Ritmo) {
   // Já começa guardada: recarregar antes da primeira jogada não perde a partida.
   useEffect(() => guardar(viva.current), [])
 
-  const fazer = useCallback((a: Acao): Evento[] | Nao => {
+  /** `junto`: faz parte da jogada anterior, e o Desfazer volta as duas. */
+  const fazer = useCallback((a: Acao, junto = false): Evento[] | Nao => {
     const antes = viva.current
     const erro = porQueNao(antes.estado, a)
     if (erro) return erro
     const { estado, eventos } = aplicar(antes.estado, a)
-    if (antes.cenario) minhaVez(antes.estado) && passado.current.push(antes)
-    else passado.current = a.tipo === 'colocar' && estado.fase === 'receber' ? [...passado.current, antes] : []
+    if (antes.cenario) {
+      if (minhaVez(antes.estado) && !junto) passado.current.push(antes)
+    } else passado.current = a.tipo === 'colocar' && estado.fase === 'receber' ? [...passado.current, antes] : []
     setJogada(minhaVez(antes.estado) ? null : a)
     trocar(seguir(antes, estado, eventos))
     return eventos

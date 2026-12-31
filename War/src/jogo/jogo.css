@@ -1212,6 +1212,167 @@ button {
   background: #1c8f38;
 }
 
+/* Laboratório */
+.laboratorio .voltar {
+  min-height: 48px;
+  padding: 0 10px 0 0;
+  border: 0;
+  background: none;
+  color: var(--apagado);
+  font: 600 18px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.laboratorio > .dica {
+  margin: 0;
+  color: #b9c6d8;
+}
+
+.cenarios {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cenarios button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 56px;
+  padding: 5px 13px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--aco);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.18);
+  color: #fff;
+  font: 700 20px/1.1 'Barlow Semi Condensed', sans-serif;
+  text-align: left;
+}
+
+.cenarios b {
+  flex: none;
+  width: 38px;
+  border-radius: 9px;
+  background: #0d0f13;
+  color: #ffd35c;
+  font: 800 25px/38px 'Saira Extra Condensed', sans-serif;
+  text-align: center;
+}
+
+.cenarios [data-ok='true'] {
+  background: #1c8f38;
+  color: #fff;
+}
+
+.cenarios small {
+  display: block;
+  margin-top: 2px;
+  color: #b9c6d8;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.barra-do-jogo .do-laboratorio {
+  left: 5px;
+  right: auto;
+}
+
+.barra-do-jogo .do-laboratorio button {
+  width: 60px;
+  font-size: 13px;
+}
+
+.do-laboratorio .icone {
+  height: 31px;
+}
+
+.do-laboratorio [aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+.passo {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 0;
+  right: 44px;
+  width: fit-content;
+  max-width: calc(100% - 260px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 3px 12px 4px 5px;
+  border-radius: 15px;
+  background: rgb(5 8 24 / 0.88);
+  box-shadow: 0 0 0 1.5px #ffd35c;
+  font-size: 16px;
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+.passo b,
+.passos b {
+  display: inline-block;
+  width: 22px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #ffd35c;
+  color: var(--escuro);
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.passos {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.passos li {
+  padding-left: 30px;
+  opacity: 0.75;
+}
+
+.passos b {
+  margin-left: -30px;
+  margin-right: 8px;
+}
+
+.passos [data-ok='true'] b {
+  background: #1c8f38;
+  color: #fff;
+}
+
+.passos [aria-current] {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.aula .mais {
+  display: flex;
+  gap: 20px;
+}
+
+.aula .mais button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b9c6d8;
+  font: 600 17px/1 'Barlow Semi Condensed', sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* Celulares menores */
 @container (max-width: 800px) {
   .lugar-do-cartao {
@@ -1233,6 +1394,20 @@ button {
 }
 
 @container (max-height: 375px) {
+  .aula > div {
+    gap: 6px;
+    padding: 10px 20px 12px;
+    font-size: 18px;
+  }
+  .aula h2 {
+    font-size: 30px;
+  }
+  .aula .mais button {
+    min-height: 32px;
+  }
+  .cenarios {
+    gap: 6px 14px;
+  }
   .capsulas {
     gap: 6px 20px;
   }
@@ -1332,6 +1507,12 @@ button {
   }
   .opcoes {
     columns: 1;
+  }
+  .cenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .passo {
+    max-width: calc(100% - 70px);
   }
   .campo {
     bottom: 160px;

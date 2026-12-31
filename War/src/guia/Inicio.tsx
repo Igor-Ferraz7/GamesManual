@@ -75,6 +75,7 @@ export function Inicio({ abrir, abrirIndice, abrirRoteiro, verPassos }: Props) {
           <a className="principal" href={`${import.meta.env.BASE_URL}jogar/`}>
             {ler('partida') ? 'Continuar a partida' : 'Jogar'}
           </a>
+          <a href={`${import.meta.env.BASE_URL}jogar/#laboratorio`}>Laboratório</a>
         </div>
       </section>
       <footer>

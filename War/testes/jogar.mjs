@@ -402,6 +402,148 @@ async function professor(w, h) {
   return new Set(['professor'])
 }
 
+/** Os 8 cenários do laboratório, do jeito que a tarefa manda. */
+async function laboratorio(w, h, quais) {
+  const u = await abrir(w, h, { hash: 'jogar/' })
+  const { pagina } = u
+  const botao = (name, exact = true) => pagina.getByRole('button', { name, exact })
+  const foto = (n) => u.foto(`jogo-${w}x${h}-lab-${n}`)
+  const toco = async (id) => {
+    await tocarNo(u, id, true)
+    await espera(380)
+  }
+  const tarefa = pagina.getByRole('dialog', { name: 'Tarefa' })
+  const dado = () => pagina.locator('.dados-do-ataque:not([data-rolando])').waitFor()
+  const atacar = async (de, para, como) => {
+    if (await botao('Ver tudo').count()) await botao('Ver tudo').click({ timeout: 600 }).catch(() => {})
+    await espera(330)
+    await toco(de)
+    await toco(para)
+    await botao(como).click()
+    await dado()
+    if (await botao('Mover').count()) await botao('Mover').click()
+    if (await botao('Certo').count()) await botao('Certo').click()
+  }
+  const acabarVez = async () => {
+    if (await botao('Ir remanejar').count()) await botao('Ir remanejar').click()
+    await botao(/^(Pegar \d|Encerrar a vez)/, false).click()
+  }
+  const usar = async (cartas, uso) => {
+    await botao(/^Cartas/, false).click()
+    for (const c of cartas) await pagina.locator('.mao button').filter({ hasText: c }).first().click()
+    await pagina.locator('.usos button').filter({ hasText: uso }).first().click()
+  }
+  const fechar = async () => (await botao('Fechar').count()) && botao('Fechar').click()
+  const bombas = async () => {
+    for (let i = 0; i < 40; i++) {
+      await espera(120)
+      await pagina.locator('.dados-do-ar').first().waitFor()
+      if (!(await botao('Mais uma').count())) break
+      await botao('Mais uma').click()
+    }
+  }
+  const FAZER = [
+    ['Primeira vez do Azul', async () => {
+      for (let i = 0; i < 3; i++) await tocarNo(u, 'peru', true)
+      await foto('passo')
+      await botao('Pôr').click()
+      await botao('Passar a vez').click()
+    }],
+    ['Quase maioria', async () => {
+      await atacar('brasil', 'venezuela', 'Até o fim')
+      await acabarVez()
+      await botao('Pular').click()
+    }],
+    ['Pilha na China', async () => {
+      await atacar('india', 'china', 'Até o fim')
+      await foto('china-terra')
+      while ((await botao('Desfazer').getAttribute('aria-disabled')) !== 'true') await botao('Desfazer').click()
+      await botao('Usar aviões (4)').click()
+      await toco('china')
+      await botao('Bombardear').click()
+      await bombas()
+      await foto('china-ar')
+      for (const n of ['Certo', 'Voltar para terra', 'Terra']) if (await botao(n).count()) await botao(n).click()
+      await atacar('india', 'china', 'Até o fim')
+    }],
+    ['Mão cheia', async () => {
+      await usar(['Brasil'], 'É seu')
+      await fechar()
+      await usar(['China', '+3'], 'contra a China')
+      await bombas()
+      if (await botao('Certo').count()) await botao('Certo').click()
+      await usar(['África do Sul', 'Japão'], 'África do Sul → Japão')
+      await botao('Transportar').click()
+    }],
+    ['Ponte aérea', async () => {
+      await toco('brasil')
+      await toco('africadosul')
+      await botao('Voar').click()
+      await espera(330)
+      await toco('africadosul')
+      await toco('congo')
+      await pagina.getByLabel(/^Mais: /).click({ force: true })
+      await foto('voou-nao-anda')
+    }],
+    ['Mediterrâneo', async () => {
+      await toco('polonia')
+      await toco('argelia')
+      await foto('mediterraneo')
+      await toco('polonia')
+      await atacar('franca', 'egito', 'Atacar 1 vez')
+      await atacar('polonia', 'egito', 'Atacar 1 vez')
+    }],
+    ['Último exército', async () => {
+      await atacar('africadosul', 'madagascar', 'Até o fim')
+      await botao(/^Cartas/, false).click()
+      await pagina.locator('.mao button').first().click()
+      await botao('Descartar esta carta').click()
+      await fechar()
+      await acabarVez()
+    }],
+    ['A cor do meu objetivo caiu', async () => {
+      await acabarVez()
+      await espera(900)
+      await foto('bot-eliminando')
+      await botao('Pular').click()
+    }],
+  ]
+  await botao('Laboratório').click()
+  await foto('lista')
+  for (const i of quais) {
+    const [nome, fazer] = FAZER[i]
+    await pagina.locator('.cenarios button').nth(i).click()
+    await u.certo('abre com a tarefa', () => tarefa.locator('h2').innerText().then((t) => t.toLowerCase()), nome.toLowerCase())
+    if (i === quais[0]) await foto('tarefa')
+    await espera(400)
+    await botao('Começar').last().click()
+    for (let vez = 0; vez < 4; vez++) {
+      try {
+        await fazer()
+        await tarefa.waitFor({ timeout: 2500 })
+        break
+      } catch (erro) {
+        if (vez === 3) {
+          await foto('falha-' + i)
+          throw new Error(`${nome}: ${erro.message.split('\n')[0]}`)
+        }
+        // Dado ruim: uma pessoa também recomeçaria.
+        await fechar()
+        await botao('Recomeçar').click()
+        await espera(300)
+      }
+    }
+    await u.certo(`${nome}: conseguiu`, () => tarefa.locator('h2').innerText().then((t) => /conseguiu/i.test(t)), true)
+    if (i === quais[0]) await foto('conseguiu')
+    await espera(400)
+    await botao('Ver todos os cenários').click()
+    await u.certo(`${nome}: marcado na lista`, () => pagina.locator('.cenarios b').nth(i).innerText(), '✓')
+  }
+  await u.certo('laboratório não mexe na partida guardada', () => pagina.evaluate(() => localStorage.getItem('war2:partida')), null)
+  await u.fechar()
+  return new Set(['laboratório'])
+}
+
 /** Caminhos que uma partida comum quase não visita. O estado guardado é mexido para chegar lá logo. */
 async function cantos(w, h) {
   const u = await abrir(w, h, { hash: 'jogar/' })
@@ -549,8 +691,10 @@ const cenas = [
   juntar(() => ateOFim(844, 390, '4')),
   juntar(() => professor(740, 360)),
   juntar(() => professor(390, 844)),
+  juntar(() => laboratorio(740, 360, [0, 1, 2, 3])),
+  juntar(() => laboratorio(844, 390, [4, 5, 6, 7])),
 ]
-// Um número depois do endereço roda só aquela partida.
+// Um número depois do endereço roda só aquela partida. Todas juntas passam de um minuto: rode em grupos.
 const so = process.argv[3]
 process.on('exit', () => todas.size && console.log('Passou por:', [...todas].join(', ')))
 await rodar(4210, so ? [cenas[+so]] : cenas)

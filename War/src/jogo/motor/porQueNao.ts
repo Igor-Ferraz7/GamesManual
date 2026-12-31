@@ -210,6 +210,8 @@ function mover(e: Estado, tipo: 'deslocar' | 'voar', a: string, b: string, q: nu
   const podem = podemSair(e, a)
   if (inteiro(q) && q <= podem) return null
   if (c.exercitos < 2) return nao('DE-1', `${O_(a)} tem só 1 exército, e 1 sempre fica.`)
+  if (podem && tipo === 'deslocar' && c.voaram)
+    return nao('DE-4', `Daqui só ${podem === 1 ? 'pode andar 1' : `podem andar ${podem}`}. Os que chegaram voando não andam na mesma vez.`)
   if (podem) return nao('DE-1', `Daqui podem sair até ${podem}.${c.andaram + c.voaram ? ' Os outros já se moveram.' : ' 1 sempre fica.'}`)
   if (tipo === 'deslocar' && c.voaram) return nao('DE-4', `Estes chegaram voando ${em(a)}. Quem voou não anda na mesma vez.`)
   if (tipo === 'voar' && c.andaram) return nao('DE-4', `Estes já andaram até ${artigo(a)}. Quem andou não voa na mesma vez.`)

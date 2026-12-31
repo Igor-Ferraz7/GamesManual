@@ -11,9 +11,11 @@ import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
 import { nomeDaCarta } from '../professor/diario'
 import { gravar, ler } from '../../comum/guardar'
 import { PrimeiraVez, SlidePorCima } from './Professor'
+import { cenarioPorId } from '../cenarios/laboratorio'
+import { Tarefa } from './Laboratorio'
 import { Gaveta, type Aba } from './Gaveta'
 import { Etiquetas, Relevo, Seta } from './Cena'
-import { Alvo, APAGADA, Avatar, Caderno, Leque, Marcha, Mira, Mostrador, Peca, Soldados, VIVA } from './Peca'
+import { Alvo, APAGADA, Avatar, Caderno, Leque, Marcha, Mira, Mostrador, Peca, Prancheta, Recomeco, Soldados, VIVA, Volta } from './Peca'
 import { eu as quemSou, minhaVez, usePartida, type Partida as TPartida, type Ritmo } from './usePartida'
 
 type Atacou = Extract<Evento, { tipo: 'atacou' }>
@@ -32,9 +34,11 @@ const MEIO = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * 0.42
 const ladoDoCartao = (ids: string[]) =>
   ids.length && ids.reduce((s, id) => s + territorio(id).ficha[0], 0) / ids.length < MEIO ? 'direita' : 'esquerda'
 
-export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void }) {
-  const [ritmo, setRitmo] = useState<Ritmo>('normal')
-  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular, jogada, aulas = [], fecharAulas } = usePartida(inicial, ritmo)
+type Props = { inicial: TPartida; sair: () => void; proximo?: () => void }
+
+export function Partida({ inicial, sair, proximo }: Props) {
+  const [ritmo, setRitmo] = useState<Ritmo>(() => (ler('ritmo') === 'rapido' ? 'rapido' : 'normal'))
+  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular, jogada, aulas = [], fecharAulas, cenario, eventos = [], recomecar } = usePartida(inicial, ritmo)
   const [professor, setProfessor] = useState(() => ler('professor') !== 'nao')
   const [slide, setSlide] = useState<string | null>(null)
   const eu = quemSou(e)
@@ -56,6 +60,13 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
   const [viFim, setViFim] = useState(false)
   const { rolando, face, rolar } = useRolagem()
 
+  // Laboratório: o que o motor recusou também conta para a tarefa.
+  const [negadas, setNegadas] = useState<Nao[]>([])
+  useEffect(() => {
+    if (cenario && aviso) setNegadas((n) => [...n, aviso])
+  }, [aviso])
+  const [lendo, setLendo] = useState(!!cenario)
+
   const perto = useRef(false)
   const limpar = () => {
     // Se o mapa se aproximou sozinho, volta sozinho.
@@ -72,6 +83,9 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     limpar()
     setAereo(false)
   }, [e.fase, e.vez, e.etapa])
+
+  // Desfez ou recomeçou: o alvo escolhido pode não valer mais.
+
 
   // Enquanto você esperava: o que caiu desde a sua última vez.
   const tinha = useRef<string[] | null>(null)
@@ -90,8 +104,8 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     return () => clearTimeout(t)
   }, [aviso])
 
-  const tentar = (a: Acao): Evento[] | null => {
-    const r = fazer(a)
+  const tentar = (a: Acao, junto = false): Evento[] | null => {
+    const r = fazer(a, junto)
     if (Array.isArray(r)) {
       setAviso(null)
       return r
@@ -191,8 +205,8 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
   })
 
   // Ataques
-  const umAtaque = (dados: number) => {
-    const r = tentar({ tipo: 'atacar', de: origem!, para: alvo!, dados })
+  const umAtaque = (dados: number, junto: boolean) => {
+    const r = tentar({ tipo: 'atacar', de: origem!, para: alvo!, dados }, junto)
     return r?.find((x): x is Atacou => x.tipo === 'atacou')
   }
   const atacar = (ateOFim: boolean) =>
@@ -202,7 +216,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
       let noTerritorio = c(origem!).exercitos
       let defesa = c(alvo!).exercitos
       do {
-        const x = umAtaque(ateOFim ? Math.min(3, noTerritorio - 1) : quantos)
+        const x = umAtaque(ateOFim ? Math.min(3, noTerritorio - 1) : quantos, soma.vezes > 0)
         if (!x) break
         terra = x
         soma.vezes++
@@ -362,9 +376,38 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
       )}
 
       <nav className="barra-do-jogo">
-        <button className="mostrador" aria-label="Partida" onClick={() => abrir('mesa')}>
-          <Mostrador donos={[...donos].sort((a, b) => ordem(a) - ordem(b))} />
-        </button>
+        {cenario ? (
+          <div className="atalhos do-laboratorio">
+            <button aria-pressed={lendo} onClick={() => setLendo(true)}>
+              <Prancheta />
+              Tarefa
+            </button>
+            <button
+              aria-disabled={!podeDesfazer}
+              onClick={() => {
+                if (!podeDesfazer) return setAviso({ codigo: 'VZ-1', texto: 'Nada para desfazer: a situação está como começou.' })
+                desfazer()
+                limpar()
+              }}
+            >
+              <Volta />
+              Desfazer
+            </button>
+            <button
+              onClick={() => {
+                recomecar()
+                limpar()
+              }}
+            >
+              <Recomeco />
+              Recomeçar
+            </button>
+          </div>
+        ) : (
+          <button className="mostrador" aria-label="Partida" onClick={() => abrir('mesa')}>
+            <Mostrador donos={[...donos].sort((a, b) => ordem(a) - ordem(b))} />
+          </button>
+        )}
         <div className="painel">
           <Avatar cor={atual(e).cor} />
           <div className="miolo">
@@ -425,7 +468,10 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           eu={eu}
           diario={diario}
           ritmo={ritmo}
-          mudarRitmo={setRitmo}
+          mudarRitmo={(r) => {
+            setRitmo(r)
+            gravar('ritmo', r)
+          }}
           fazer={(a) => (minha ? usarCarta(a) : setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' }))}
           transportar={(cartas, de, para) => {
             if (fora) return setAviso({ codigo: 'EL-1', texto: 'Você foi eliminado. Os bots terminam a partida: assista, ou toque em Ir ao fim.' })
@@ -451,7 +497,9 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
         />
       )}
 
-      {professor && aulas.length > 0 && (minha || fora) && !rolando && <PrimeiraVez key={aulas.join()} ids={aulas} verGuia={setSlide} fechar={fecharAulas} />}
+      {cenario && <Tarefa cenario={cenarioPorId(cenario)} estado={e} eventos={eventos} negadas={negadas} aberta={lendo} pausada={rolando || !!slide || (professor && aulas.length > 0)} abrir={setLendo} verGuia={setSlide} sair={sair} proximo={proximo} />}
+
+      {professor && !lendo && aulas.length > 0 && (minha || fora) && !rolando && <PrimeiraVez key={aulas.join()} ids={aulas} verGuia={setSlide} fechar={fecharAulas} />}
 
       {e.vencedor && !viFim && <Fim estado={e} eu={eu} ver={() => setViFim(true)} sair={sair} />}
 
@@ -528,7 +576,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
         </>
       )
     }
-    if (e.fase === 'receber') return <Colocar e={e} territorios={meus.size} falta={falta} tentar={tentar} desfazer={podeDesfazer ? desfazer : undefined} />
+    if (e.fase === 'receber') return <Colocar e={e} territorios={meus.size} falta={falta} tentar={tentar} desfazer={podeDesfazer && !cenario ? desfazer : undefined} />
     if (e.fase === 'atacar') {
       const { base } = atual(e)
       if (aereo) {

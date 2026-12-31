@@ -27,13 +27,13 @@ const ESCOLHAS: Escolha[] = [
 
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-type Props = { comecar: (c: Config) => void; continuar?: () => void; rodada?: number }
+type Props = { laboratorio: () => void; comecar: (c: Config) => void; continuar?: () => void; rodada?: number }
 
 type Lugar = 'voce' | 'bot' | 'fora'
 const VOLTA: Lugar[] = ['fora', 'bot', 'voce']
 const NOME_DO_LUGAR: Record<Lugar, string> = { voce: 'Você', bot: 'Bot', fora: 'Fora' }
 
-export function Configurar({ comecar, continuar, rodada }: Props) {
+export function Configurar({ laboratorio, comecar, continuar, rodada }: Props) {
   const [lugares, setLugares] = useState<Record<string, Lugar>>(() =>
     Object.fromEntries(cores.map((c, i) => [c.id, i === 0 ? 'voce' : i < 4 ? 'bot' : 'fora'])),
   )
@@ -67,6 +67,9 @@ export function Configurar({ comecar, continuar, rodada }: Props) {
       <header>
         <a href={import.meta.env.BASE_URL}>‹ Início</a>
         <h1>Escolha quem joga</h1>
+        <button className="aco" onClick={laboratorio}>
+          Laboratório
+        </button>
         {continuar && (
           <button className="laranja" onClick={continuar}>
             Continuar a partida

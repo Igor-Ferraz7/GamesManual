@@ -155,3 +155,21 @@ export const Mostrador = ({ donos }: { donos: (string | null)[] }) => (
     <circle cx="7.5" cy="5" r="2.8" fill="#0a1033" />
   </svg>
 )
+
+export const Prancheta = () => (
+  <svg className="icone" viewBox="0 0 34 34" aria-hidden="true">
+    <rect x="5" y="4" width="24" height="28" rx="3" fill="#ffd35c" stroke="#1a1d24" strokeWidth="1.5" />
+    <rect x="11" y="1.5" width="12" height="6" rx="2" fill="#69727f" stroke="#1a1d24" strokeWidth="1.5" />
+    <path d="M10 16l3 3 5-6M10 26h14M21 17h4" stroke="#1a1d24" strokeWidth="2.4" fill="none" />
+  </svg>
+)
+export const Volta = () => (
+  <svg className="icone" viewBox="0 0 34 34" aria-hidden="true">
+    <path d="M13 6L5 14l8 8M6 14h14a8 8 0 0 1 0 16h-6" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+export const Recomeco = () => (
+  <svg className="icone" viewBox="0 0 34 34" aria-hidden="true">
+    <path d="M27 11a12 12 0 1 0 2 8M28 4v8h-8" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
