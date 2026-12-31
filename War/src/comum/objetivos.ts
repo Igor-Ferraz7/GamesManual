@@ -25,8 +25,11 @@ export type Condicao = { texto: string; falta: number; depende?: string }
 
 const n = (q: number, um: string, muitos: string) => `${q} ${q === 1 ? um : muitos}`
 
-/** O que falta para o objetivo (OB-1), com os territórios marcados. */
-export function condicoes(o: Objetivo, ids: Iterable<string>): Condicao[] {
+/**
+ * O que falta para o objetivo (OB-1), com os territórios marcados.
+ * Com `exercitos` (no jogo), confere também as pilhas.
+ */
+export function condicoes(o: Objetivo, ids: Iterable<string>, exercitos?: (id: string) => number): Condicao[] {
   const seus = new Set(ids)
   const { bonus, centros } = receber(seus)
   const cont = (id: string) => bonus.find((b) => b.id === id)!
@@ -60,15 +63,24 @@ export function condicoes(o: Objetivo, ids: Iterable<string>): Condicao[] {
     for (const c of perto)
       r.push({ texto: `Maioria: ${c.nome}, ${c.tem} de ${minimo(c.id)}`, falta: c.tipo ? 0 : c.falta })
   }
-  for (const [id, q] of Object.entries(o.exercitosEm ?? {}))
+  for (const [id, q] of Object.entries(o.exercitosEm ?? {})) {
+    if (exercitos) {
+      const tem = seus.has(id) ? exercitos(id) : 0
+      r.push({ texto: `${nome(id)}: ${tem} de ${q} exércitos`, falta: Math.max(0, q - tem) })
+      continue
+    }
     r.push({
       texto: seus.has(id) ? `${nome(id)} é seu` : `Conquiste ${nome(id)}`,
       falta: seus.has(id) ? 0 : 1,
       depende: `Tenha ${q} exércitos em ${nome(id)}`,
     })
+  }
   if (o.territorios)
     r.push({ texto: `Territórios: ${seus.size} de ${o.territorios}`, falta: Math.max(0, o.territorios - seus.size) })
-  if (o.centros)
+  if (o.centros && o.minimoPorCentro && exercitos) {
+    const tem = centros.filter((id) => exercitos(id) >= o.minimoPorCentro!).length
+    r.push({ texto: `Centros com ${o.minimoPorCentro} ou mais: ${tem} de ${o.centros}`, falta: Math.max(0, o.centros - tem) })
+  } else if (o.centros)
     r.push({
       texto: `Centros: ${centros.length} de ${o.centros}`,
       falta: Math.max(0, o.centros - centros.length),

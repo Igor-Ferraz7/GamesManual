@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
-import { semInternet } from './ferramentas/semInternet'
+import { semInternet } from './ferramentas/semInternet.ts'
 
 const caminho = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
