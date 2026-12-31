@@ -172,7 +172,7 @@ async function celular(w, h) {
   await botao('Índice').tap()
   await u.pagina.getByRole('button', { name: /Estrago dos aviões/ }).tap()
   await u.certo('última página pelo índice', u.slide, 'p-avioes')
-  await u.certo('Avançar para no fim', () => botao('Avançar').isDisabled(), true)
+  await u.certo('Avançar some no fim', () => u.pagina.locator('.avancar').isVisible(), false)
   await u.certo('no fim', u.inteira, 'nada deslocado')
   await espera(200)
   await u.foto(`fim-${w}x${h}`)

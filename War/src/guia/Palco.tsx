@@ -25,6 +25,29 @@ type Props = {
 const linkEm = (e: Event) =>
   e.composedPath().find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement)
 
+/** Margem em branco dos próprios slides, onde os botões podem ficar por cima. */
+const MARGEM = { lado: 24, base: 16 }
+
+/** Maior tamanho em que os botões cabem no espaço vazio, sem encostar em nenhum cartão. */
+export function encaixar({ largura, altura }: Area) {
+  if (largura <= 560) {
+    // Celular em pé sem girar: o slide usa a largura toda e os botões ficam embaixo.
+    const escala = Math.min(largura / LARGURA, Math.max(altura - 176, 0) / ALTURA)
+    return { escala, x: (largura - LARGURA * escala) / 2, y: (altura - 176 - ALTURA * escala) / 2 }
+  }
+  const lado = largura >= 1000 ? 72 : 54
+  const barra = 50
+  const escala = Math.min(
+    (largura - 2 * lado) / (LARGURA - 2 * MARGEM.lado),
+    (altura - barra) / (ALTURA - MARGEM.base),
+  )
+  return {
+    escala: Math.max(escala, 0),
+    x: (largura - LARGURA * escala) / 2,
+    y: Math.max((altura - barra - (ALTURA - MARGEM.base) * escala) / 2, 0),
+  }
+}
+
 /** O slide de 1260 × 600, escalado inteiro, com deslizar, pinça e toque duplo. */
 export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
   const camada = useRef<HTMLDivElement>(null)
@@ -52,7 +75,7 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
     return () => olheiro.disconnect()
   }, [])
 
-  const escala = Math.min(a.largura / LARGURA, a.altura / ALTURA)
+  const { escala, x, y } = encaixar(a)
 
   /** Do toque na tela física para dentro da área do slide. */
   const local = (e: PointerEvent): Ponto => {
@@ -174,8 +197,8 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
           style={{
             width: LARGURA,
             height: ALTURA,
-            left: (a.largura - LARGURA * escala) / 2,
-            top: (a.altura - ALTURA * escala) / 2,
+            left: x,
+            top: y,
             transform: `scale(${escala})`,
           }}
         >

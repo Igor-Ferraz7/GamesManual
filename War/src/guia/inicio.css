@@ -1,6 +1,8 @@
 .camada-inicio {
   position: absolute;
-  inset: 0;
+  --e: env(safe-area-inset-left);
+  --d: env(safe-area-inset-right);
+  inset: 0 calc(-1 * var(--d)) 0 calc(-1 * var(--e));
   overflow-y: auto;
 }
 
@@ -28,7 +30,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 6px 24px;
+  padding: 6px calc(8px + var(--d)) 6px calc(24px + var(--e));
   background: var(--escuro);
 }
 
@@ -48,11 +50,13 @@
 
 .manual {
   grid-area: manual;
+  margin-left: var(--e);
   padding-right: 48px;
 }
 
 .partida {
   grid-area: partida;
+  margin-right: var(--d);
   padding-left: 60px;
 }
 
@@ -106,7 +110,7 @@
 
 .inicio footer {
   grid-area: pe;
-  padding: 7px 24px 9px;
+  padding: 7px 24px 9px calc(24px + var(--e));
   background: var(--escuro);
   color: var(--apagado);
   font-size: 15px;

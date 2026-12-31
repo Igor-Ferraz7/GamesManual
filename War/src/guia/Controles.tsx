@@ -82,17 +82,37 @@ export function Pular({ posicao, ir, girada }: Ir & { girada: boolean }) {
   )
 }
 
+const ICONES = {
+  inicio: 'M4 11.5L12 4l8 7.5M6.5 10v9.5h11V10M10 19.5V14h4v5.5',
+  indice: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  cheia: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  sair: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+  instalar: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 15v5h16v-5',
+  girar: 'M8 3.5h8v17H8zM4 9a9 9 0 0 0 0 6M20 9a9 9 0 0 1 0 6',
+  olho: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6',
+}
+
+type Botao = { icone: keyof typeof ICONES; nome: string; rotulo?: boolean; aoTocar: () => void }
+
+/** Botão flutuante. O nome aparece quando `rotulo`, ou quando a tela é larga. */
+export function Botao({ icone, nome, rotulo = false, aoTocar }: Botao) {
+  return (
+    <button className="botao" data-rotulo={rotulo} title={nome} onClick={aoTocar}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={ICONES[icone]} />
+      </svg>
+      <span>{nome}</span>
+    </button>
+  )
+}
+
 /** Tela cheia onde existe; onde não existe (iPhone), como instalar. */
-export function BotaoTelaCheia({ verPassos }: { verPassos: () => void }) {
+export function BotaoTelaCheia({ verPassos, rotulo }: { verPassos: () => void; rotulo?: boolean }) {
   const cheia = useTelaCheia()
   if (abertoComoApp) return null
   return temTelaCheia ? (
-    <button className="botao" onClick={alternarTelaCheia}>
-      {cheia ? 'Sair da tela cheia' : 'Tela cheia'}
-    </button>
+    <Botao icone={cheia ? 'sair' : 'cheia'} nome={cheia ? 'Sair da tela cheia' : 'Tela cheia'} rotulo={rotulo} aoTocar={alternarTelaCheia} />
   ) : (
-    <button className="botao" onClick={verPassos}>
-      Instalar
-    </button>
+    <Botao icone="instalar" nome="Instalar" rotulo={rotulo} aoTocar={verPassos} />
   )
 }

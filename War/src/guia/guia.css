@@ -1,23 +1,12 @@
-/* Voltar | slide | Avançar, com a barra embaixo. Nada cobre o slide. */
-.leitura {
-  --lado: 54px;
+/* O slide vai até o fim da tela. Os controles flutuam nos espaços vazios dele. */
+.leitura,
+.area,
+.camada {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template: 'voltar slide avancar' minmax(0, 1fr) 'barra barra barra' auto / var(--lado) minmax(0, 1fr) var(--lado);
-}
-
-@container (min-width: 1000px) {
-  .leitura {
-    --lado: 72px;
-  }
 }
 
 .area {
-  grid-area: slide;
-  position: relative;
-  overflow: hidden;
-  overflow: clip;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -25,14 +14,11 @@
 }
 
 .camada {
-  position: absolute;
-  inset: 0;
   transform-origin: 0 0;
 }
 
 .palco {
   position: absolute;
-  overflow: hidden;
   transform-origin: 0 0;
 }
 
@@ -47,8 +33,13 @@ button {
   cursor: pointer;
 }
 
-/* O lado inteiro é clicável; o círculo mostra onde. */
+/* A área de toque é maior que o círculo. */
 .passar {
+  position: absolute;
+  top: calc(50% - 25px);
+  transform: translateY(-50%);
+  width: 54px;
+  height: 130px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -59,19 +50,21 @@ button {
 }
 
 .passar.voltar {
-  grid-area: voltar;
+  left: 0;
 }
 
 .passar.avancar {
-  grid-area: avancar;
+  right: 0;
 }
 
 .passar svg {
-  width: 26px;
-  height: 26px;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
   padding: 10px;
   border-radius: 50%;
-  background: #23465a;
+  background: var(--escuro);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.3);
   fill: none;
   stroke: currentColor;
   stroke-width: 3;
@@ -82,6 +75,7 @@ button {
 .passar.avancar svg {
   background: var(--amarelo);
   color: var(--escuro);
+  box-shadow: 0 0 0 1.5px rgb(15 36 48 / 0.3);
 }
 
 .passar:active svg {
@@ -89,12 +83,12 @@ button {
 }
 
 .passar:disabled {
-  opacity: 0.25;
-  cursor: default;
+  visibility: hidden;
 }
 
 /* O nome continua para leitores de tela. */
-.passar span {
+.passar span,
+.botao[data-rotulo='false'] span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -103,24 +97,51 @@ button {
 }
 
 .barra {
-  grid-area: barra;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 8px;
-  height: 46px;
+  /* O espaço entre os botões continua sendo do slide. */
+  pointer-events: none;
+}
+
+.barra > * {
+  pointer-events: auto;
 }
 
 .botao {
   flex: none;
-  min-height: 44px;
-  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
   border: 0;
-  border-radius: 10px;
-  background: none;
+  border-radius: 22px;
+  background: var(--escuro);
   color: #fff;
   font: 700 18px/1 'Barlow Semi Condensed', sans-serif;
   white-space: nowrap;
+}
+
+.botao[data-rotulo='true'] {
+  padding-right: 16px;
+}
+
+.botao svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .pular {
@@ -129,8 +150,11 @@ button {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 6px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border-radius: 22px;
+  background: var(--escuro);
 }
 
 .faixa {
@@ -193,33 +217,49 @@ button {
   pointer-events: none;
 }
 
-/* Celular em pé sem girar: sobra altura e falta largura. Botões grandes embaixo. */
-@container (max-width: 560px) {
-  .leitura {
-    grid-template: 'slide slide' minmax(0, 1fr) 'barra barra' auto 'voltar avancar' 72px / 1fr 1fr;
-    gap: 0 10px;
-    padding: 0 10px 10px;
-  }
-  .area {
-    margin: 0 -10px;
-  }
+@container (min-width: 1000px) {
   .passar {
+    width: 72px;
+    height: 180px;
+  }
+  .passar svg {
+    width: 54px;
+    height: 54px;
+    padding: 13px;
+  }
+  .barra {
+    left: 14px;
+    right: 14px;
+  }
+}
+
+/* Celular em pé sem girar: sobra altura. Botões grandes, com nome, embaixo. */
+@container (max-width: 560px) {
+  .passar {
+    top: auto;
+    bottom: 12px;
+    transform: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    border-radius: 14px;
-    background: #23465a;
+    gap: 2px;
+    width: calc(50% - 15px);
+    height: 60px;
+    border-radius: 30px;
+    background: var(--escuro);
+  }
+  .passar.voltar {
+    left: 10px;
   }
   .passar.avancar {
+    right: 10px;
     flex-direction: row-reverse;
     background: var(--amarelo);
     color: var(--escuro);
   }
-  .passar.avancar svg,
   .passar svg {
-    padding: 0;
     background: none;
+    box-shadow: none;
   }
   .passar span {
     position: static;
@@ -228,11 +268,11 @@ button {
     clip-path: none;
   }
   .barra {
+    left: 10px;
+    right: 10px;
+    bottom: 82px;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0;
-    height: auto;
-    padding: 0 0 6px;
   }
   .pular {
     order: -1;
@@ -249,10 +289,20 @@ button {
 .indice {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   background: var(--claro);
   color: var(--escuro);
+}
+
+/* Cobre também a faixa do recorte da câmera. */
+.indice::before {
+  content: '';
+  position: absolute;
+  inset: -200px;
+  z-index: -1;
+  background: var(--escuro);
 }
 
 .indice header {

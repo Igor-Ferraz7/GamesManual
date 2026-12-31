@@ -1,3 +1,4 @@
+import bordas from './bordas.json'
 import indice from '../../war2-base/slides/indice.json'
 import estiloOriginal from '../../war2-base/slides/estilo.css?raw'
 
@@ -25,6 +26,31 @@ export const estiloDosSlides =
 .tri a::after,.rail a::after,.home::after{content:'';position:absolute;inset:-14px -18px}
 a{-webkit-tap-highlight-color:transparent}
 a:focus-visible{outline:4px solid #F5B81C;outline-offset:2px}`
+
+type Trecho = (string | number)[]
+const ALEM = 4000
+
+/** Continua o fundo do slide para os quatro lados, na cor de cada borda: a tela não tem moldura. */
+export function fundoAlem(id: string): string {
+  const b = (bordas as Record<string, Record<'topo' | 'base' | 'esquerda' | 'direita', Trecho[]>>)[id]
+  const faixa = (lado: Trecho[], para: string, soma: number) =>
+    `linear-gradient(${para},${lado
+      .map(([de, cor], i) => {
+        const ate = lado[i + 1]?.[0]
+        return `${cor} ${i ? +de + soma : 0}px ${ate === undefined ? '100%' : `${+ate + soma}px`}`
+      })
+      .join(',')})`
+  const caixa = (posicao: string, fundo: string) =>
+    `<div aria-hidden="true" style="position:absolute;${posicao};background:${fundo}"></div>`
+  // 2px por cima do slide, para a emenda não aparecer.
+  const altura = `top:${-ALEM}px;height:${ALTURA + 2 * ALEM}px;width:${ALEM}px`
+  return (
+    caixa(`left:0;width:${LARGURA}px;bottom:${ALTURA - 2}px;height:${ALEM}px`, faixa(b.topo, 'to right', 0)) +
+    caixa(`left:0;width:${LARGURA}px;top:${ALTURA - 2}px;height:${ALEM}px`, faixa(b.base, 'to right', 0)) +
+    caixa(`right:${LARGURA - 2}px;${altura}`, faixa(b.esquerda, 'to bottom', ALEM)) +
+    caixa(`left:${LARGURA - 2}px;${altura}`, faixa(b.direita, 'to bottom', ALEM))
+  )
+}
 
 export const BLOCOS = [
   { id: 'explicacao', nome: 'Explicação' },

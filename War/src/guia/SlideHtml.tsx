@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { carregarSlide, estiloDosSlides, slides } from './slides'
+import { carregarSlide, estiloDosSlides, fundoAlem, slides } from './slides'
 
 /** Mostra o HTML original do slide isolado em Shadow DOM, para o estilo dele não vazar. */
 export function SlideHtml({ posicao }: { posicao: number }) {
@@ -16,7 +16,7 @@ export function SlideHtml({ posicao }: { posicao: number }) {
         const el = hospedeiro.current
         if (!atual || !el) return
         const raiz = el.shadowRoot ?? el.attachShadow({ mode: 'open' })
-        raiz.innerHTML = `<style>${estiloDosSlides}</style>${html}`
+        raiz.innerHTML = `<style>${estiloDosSlides}</style>${html}${fundoAlem(slide.id)}`
         el.dataset.slide = slide.id
         const veioDe = mostrado.current
         mostrado.current = posicao

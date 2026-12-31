@@ -11,7 +11,7 @@ export function Inicio({ abrir, abrirIndice, verPassos }: Props) {
     <main className="inicio">
       <header>
         <h1>WAR II</h1>
-        <BotaoTelaCheia verPassos={verPassos} />
+        <BotaoTelaCheia verPassos={verPassos} rotulo />
       </header>
 
       <section className="porta manual">

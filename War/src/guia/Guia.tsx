@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { gravar } from '../comum/guardar'
 import { AvisoGirar, Tela, useGirar } from '../comum/Tela'
 import { alternarTelaCheia, temTelaCheia, useTelaAcesa } from '../comum/telaCheia'
-import { BotaoTelaCheia, Passar, Pular } from './Controles'
+import { Botao, BotaoTelaCheia, Passar, Pular } from './Controles'
 import { Indice } from './Indice'
 import { Inicio } from './Inicio'
 import { Palco } from './Palco'
@@ -118,7 +118,6 @@ export function Guia() {
             </div>
           ) : (
             <div className="leitura" inert={indice || passos}>
-              <Passar lado="voltar" posicao={posicao} ir={ir} />
               <Palco
                 medidas={m}
                 posicao={posicao}
@@ -130,19 +129,14 @@ export function Guia() {
                   else if (i >= 0) ir(i, true)
                 }}
               />
+              <Passar lado="voltar" posicao={posicao} ir={ir} />
               <Passar lado="avancar" posicao={posicao} ir={ir} />
               <nav className="barra">
-                <button className="botao" onClick={() => ir(null, true)}>
-                  Início
-                </button>
-                <button className="botao" onClick={() => setIndice(true)}>
-                  Índice
-                </button>
+                <Botao icone="inicio" nome="Início" aoTocar={() => ir(null, true)} />
+                <Botao icone="indice" nome="Índice" rotulo aoTocar={() => setIndice(true)} />
                 <Pular posicao={posicao} ir={ir} girada={m.girada} />
                 {m.celularEmPe && (
-                  <button className="botao" onClick={() => mudarGirar(!girar)}>
-                    {girar ? 'Não girar' : 'Girar'}
-                  </button>
+                  <Botao icone="girar" nome={girar ? 'Não girar' : 'Girar'} aoTocar={() => mudarGirar(!girar)} />
                 )}
                 <BotaoTelaCheia verPassos={() => setPassos(true)} />
               </nav>

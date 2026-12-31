@@ -18,7 +18,8 @@ O que fazer e em que ordem: `plano-1-guia-interativo.md` e `plano-2-jogo-com-bot
 - Não reescrever nem resumir os textos dos slides, nem trocar o visual.
 - Regra, vizinho e chance vêm de `war2-base/dados/`, nunca escritos à mão no código.
 - Slide é 1260 × 600, escalado inteiro e isolado em Shadow DOM. Fontes ficam no documento (`src/comum/fontes.css`).
-- Tela inicial (`#/`): Manual ou Partida de teste, sem ambiguidade. Voltar, Avançar e pular ficam sempre à vista e nada cobre o slide.
+- Tela inicial (`#/`): Manual ou Partida de teste, sem ambiguidade. Voltar, Avançar e pular ficam sempre à vista.
+- Tela sem moldura: o fundo de cada slide continua até a borda (`src/guia/bordas.json`, gerado por `node ferramentas/bordas.mjs`) e os controles flutuam só em espaço vazio, nunca sobre cartão ou texto. `npm run telas` confere isso.
 - Nada fora de `.rolagem` e `.camada-inicio` pode rolar: use `overflow: clip` e não use `scrollIntoView`.
 - Celular em pé: `Tela` (`src/comum/Tela.tsx`) gira tudo por CSS. Dentro dela, use `@container`, não `@media`, e converta toques com `paraLocal`.
 - Sem servidor, contas, rastreadores ou envio de dados. `noindex`. Nada de arte da Grow.

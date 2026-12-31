@@ -10,11 +10,10 @@
     env(safe-area-inset-left);
 }
 
-/* Media queries olham a tela física. Dentro da tela girada, use @container. */
+/* Não corta: o fundo passa por baixo do recorte da câmera. Quem corta é a moldura.
+   Media queries olham a tela física. Dentro da tela girada, use @container. */
 .tela {
   position: relative;
-  overflow: hidden;
-  overflow: clip;
   transform-origin: 0 0;
   container-type: size;
 }
