@@ -7,13 +7,14 @@ O que fazer e em que ordem: `plano-1-guia-interativo.md` e `plano-2-jogo-com-bot
 
 ## Comandos (nesta pasta)
 - `npm run dev`, `npm test`, `npm run build`
+- `npm run simular`: 300 partidas só de bots, com o resumo de quantas terminaram e em quantas rodadas.
 - `npm run telas`: 55 slides em 6 tamanhos, fotos em `fotos/`. `npm run toque`: deslizar, pinça, menu, índice, teclado. `npm run experimentar`: ferramentas, roteiro, esconder rápido, sem internet. `npm run jogar`: joga partidas inteiras no mapa e nos botões. Os quatro usam o último build ou um endereço passado como argumento. Olhe as fotos.
 
 ## Onde fica
 - `war2-base/`: material de origem. Não editar. `regras/REGRAS.md` manda; `dados/` alimenta tudo; `slides/` são os 55 slides.
 - `src/comum/`: `Mapa.tsx` (o único mapa, do guia e do jogo), `regras.ts`, `objetivos.ts`, `tabuleiro.ts` (puros, sem tela), `Tela.tsx`, `gestos.ts`
 - `src/guia/`: slides e controles. `ferramentas/lista.ts` diz qual ferramenta cada slide abre em "Experimentar"
-- `src/jogo/`: Plano 2. `motor/` são as regras, puras: `aplicar`, `porQueNao`, `acoesPossiveis`, estado em JSON com `versao`. `bots/`, `professor/` (diário e explicações), `tela/` e `cenarios/` só usam o motor
+- `src/jogo/`: Plano 2. `motor/` são as regras, puras: `aplicar`, `porQueNao`, `acoesPossiveis`, estado em JSON com `versao`. `bots/` (`decidir`, que só vê o que `ver.ts` deixa), `professor/` (diário e explicações), `tela/` e `cenarios/` só usam o motor
 - `ferramentas/semInternet.ts` gera o `sw.js` no build: tudo em `dist/` funciona sem internet
 - `../.github/workflows/pages.yml` publica a cada push na `main`; teste quebrado não publica. `../site/` é a raiz do site.
 

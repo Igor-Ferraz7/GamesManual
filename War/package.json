@@ -10,7 +10,8 @@
     "telas": "node testes/telas.mjs",
     "toque": "node testes/toque.mjs",
     "experimentar": "node testes/experimentar.mjs",
-    "jogar": "node testes/jogar.mjs"
+    "jogar": "node testes/jogar.mjs",
+    "simular": "vitest run testes/bots.test.ts --silent=false"
   },
   "dependencies": {
     "react": "^19.3.1",

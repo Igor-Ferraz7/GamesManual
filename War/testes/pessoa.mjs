@@ -20,7 +20,7 @@ export const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 /** Roda as partes ao mesmo tempo, no endereço passado ou no site já montado. */
 export async function rodar(porta, partes) {
   const servidor = process.argv[2] ? null : await preview({ logLevel: 'error', preview: { port: porta } })
-  endereco = process.argv[2] ?? servidor.resolvedUrls.local[0]
+  endereco = process.argv[2] || servidor.resolvedUrls.local[0]
   navegador = await chromium.launch()
   try {
     await Promise.all(partes.map((f) => Promise.race([f(), espera(limite).then(() => { throw new Error(`mais de ${limite / 1000} s: ${`${f}`.slice(0, 60)}`) })]).catch((e) => falhas.push(e.stack.replace(/Call log[\s\S]*?(?=\n    at)/, '')))))

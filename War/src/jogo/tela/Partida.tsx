@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { avioes, de, em, exercitos, O_, plural } from '../../comum/artigos'
+import { avioes, de, em, exercitos, o, O_, plural } from '../../comum/artigos'
 import { Mapa, type ControleDoMapa } from '../../comum/Mapa'
 import { AMARELO, Contador, Dado, DadoAzul, por, useRolagem, VERMELHO } from '../../comum/pecas'
 import { chanceDeConquistar, estragoMedio } from '../../comum/regras'
-import { continente, doContinente, fronteira, nome, territorio, territorios } from '../../comum/tabuleiro'
+import { continente, doContinente, fronteira, lista, nome, territorio, territorios } from '../../comum/tabuleiro'
 import { useMedidas } from '../../comum/Tela'
 import { atual, cabemEm, dele, faltaColocar, jogador, MAO, nomeDaCor, objetivoAtual, podemSair } from '../motor/estado'
 import { porQueNao } from '../motor/porQueNao'
 import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
 import { nomeDaCarta } from '../professor/diario'
 import { Gaveta, type Aba } from './Gaveta'
-import { Etiquetas, Relevo } from './Cena'
+import { Etiquetas, Relevo, Seta } from './Cena'
 import { Alvo, APAGADA, Avatar, Caderno, Leque, Marcha, Mira, Mostrador, Peca, Soldados, VIVA } from './Peca'
 import { eu as quemSou, minhaVez, usePartida, type Partida as TPartida, type Ritmo } from './usePartida'
 
@@ -32,8 +32,9 @@ const ladoDoCartao = (ids: string[]) =>
 
 export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void }) {
   const [ritmo, setRitmo] = useState<Ritmo>('normal')
-  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular } = usePartida(inicial, ritmo)
+  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular, jogada } = usePartida(inicial, ritmo)
   const eu = quemSou(e)
+  const fora = !jogador(e, eu).vivo
   const minha = minhaVez(e) && e.fase !== 'fim'
   const mapa = useRef<ControleDoMapa>(null)
   const { largura } = useMedidas()
@@ -68,6 +69,16 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     setAereo(false)
   }, [e.fase, e.vez, e.etapa])
 
+  // Enquanto você esperava: o que caiu desde a sua última vez.
+  const tinha = useRef<string[] | null>(null)
+  useEffect(() => {
+    if (minha) {
+      const caiu = (tinha.current ?? []).filter((id) => c(id).dono !== eu)
+      tinha.current = null
+      if (caiu.length) setAviso({ codigo: 'TE-6', texto: `Desde a sua última vez, você perdeu ${lista(caiu.map(o))}.` })
+    } else tinha.current ??= dele(e, eu)
+  }, [minha])
+
   // O aviso fica o tempo de ler.
   useEffect(() => {
     if (!aviso) return
@@ -91,6 +102,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     if (rolando) return
     setAviso(null)
     if (e.fase === 'fim') return
+    if (fora) return setAviso({ codigo: 'EL-1', texto: 'Você foi eliminado. Os bots terminam a partida: assista, ou toque em Ir ao fim.' })
     if (!minha) return setAviso({ codigo: 'R1-3', texto: `É a vez do ${nomeDaCor(atual(e).cor)}. Espere a sua, ou toque em Pular.` })
     if (e.fase === 'ocupar') return void tentar({ tipo: 'ocupar', territorio: id })
     if (e.fase === 'distribuir') return distribuir(id)
@@ -249,9 +261,15 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     [e, possiveis],
   )
 
+  // O que o bot acabou de fazer, à vista no mapa. Quando é a minha vez, o que eu escolhi.
+  const doBot = !minha && jogada ? jogada : null
+  const noMapa = doBot ? ('territorio' in doBot ? [doBot.territorio] : 'alvo' in doBot ? [doBot.alvo] : 'de' in doBot ? [doBot.de, doBot.para] : []) : []
+  const seta = noMapa.length === 2 ? noMapa : minha && origem && alvo ? [origem, alvo] : null
+
   const donos = territorios.map((t) => c(t.id).dono ?? '')
   const pecas = (px: number) => [
     <Etiquetas key="etiquetas" px={px} />,
+    seta && <Seta key="seta" de={seta[0]} para={seta[1]} cor={VIVA[atual(e).cor]} px={px} />,
     ...territorios.map((t) => {
       const { dono, exercitos: n } = c(t.id)
       return (
@@ -303,7 +321,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           aoTocar={tocar}
           aoSegurar={minha && e.fase === 'receber' ? tocar : undefined}
           cor={pintar}
-          fortes={[origem, alvo, par, alvoDaCarta, e.conquista?.para].filter((x) => x != null)}
+          fortes={[origem, alvo, par, alvoDaCarta, e.conquista?.para, ...noMapa].filter((x) => x != null)}
           nomes={[origem, alvo, par, alvoDaCarta].filter((x) => x != null)}
           pecas={pecas}
           fundo={<Relevo donos={donos.join()} />}
@@ -358,7 +376,7 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
             </button>
           ) : !minha ? (
             <button className="principal" onClick={pular}>
-              Pular
+              {fora ? 'Ir ao fim' : 'Pular'}
             </button>
           ) : e.etapa === 'preparacao' ? (
             <span className="principal">
@@ -402,7 +420,8 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
           mudarRitmo={setRitmo}
           fazer={(a) => (minha ? usarCarta(a) : setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' }))}
           transportar={(cartas, de, para) => {
-            if (!minha) return setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' })
+            if (fora) return setAviso({ codigo: 'EL-1', texto: 'Você foi eliminado. Os bots terminam a partida: assista, ou toque em Ir ao fim.' })
+    if (!minha) return setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' })
             const erro = porQueNao(e, { tipo: 'transportar', cartas, de, para, quantidade: 1 })
             if (erro) return setAviso(erro)
             limpar()
@@ -425,7 +444,12 @@ export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void
     if (e.fase === 'fim') return null
     if (!minha) {
       const l = diario.at(-1)
-      return l ? <p>{l.texto}</p> : null
+      return (
+        <>
+          {fora && <h3>Você saiu da partida</h3>}
+          {l && <p>{l.texto}</p>}
+        </>
+      )
     }
     if (rolando) return <Resultado rolando face={face} ultimo={null} ar={aereo || !!alvoDaCarta || (!origem && !!alvo)} dados={origem ? [quantos, Math.min(3, c(alvo!).exercitos)] : [0, 0]} />
     if (e.fase === 'ocupar') return <p>Toque em um território vago para ocupar.</p>

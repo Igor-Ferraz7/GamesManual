@@ -43,7 +43,7 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
     for (let i = 0; i < 40; i++) {
       const e = await estado()
       if (minha(e)) return e
-      const pular = botao('Pular')
+      const pular = botao('Pular').or(botao('Ir ao fim'))
       if (await pular.count()) await pular.click({ timeout: 1000 }).catch(() => {})
       await espera(60)
     }
@@ -270,6 +270,66 @@ async function partida(w, h, toque, { rodadas = 3, semente = '7', jogadores = 4 
   return vistas
 }
 
+/** Uma partida inteira contra os bots, do sorteio até alguém vencer. Vê os bots jogarem na velocidade normal uma vez. */
+async function ateOFim(w, h, semente) {
+  const u = await abrir(w, h, { hash: 'jogar/' })
+  const { pagina } = u
+  const botao = (name, exact = true) => pagina.getByRole('button', { name, exact })
+  const estado = () => pagina.evaluate(() => JSON.parse(localStorage.getItem('war2:partida') || 'null')?.estado)
+  await pagina.getByText('Regras que mudam conforme a edição').click()
+  await pagina.getByLabel('Semente').fill(semente)
+  await botao('Começar').click()
+  await pagina.locator('.mapa svg > g').waitFor()
+  let setas = 0
+  let vezes = 0
+  let olhou = false
+  const acabou = () => pagina.getByRole('dialog', { name: 'Fim da partida' }).count()
+  for (let i = 0; i < 400 && !(await acabou()); i++) {
+    const e = await estado()
+    if (!e) continue
+    if (!e.jogadores[e.vez].humano) {
+      if (!olhou && e.etapa === 'volta2') {
+        olhou = true
+        for (let k = 0; k < 25 && !setas; k++) {
+          await espera(200)
+          setas = await pagina.locator('.seta').count()
+          if (setas) await u.foto(`jogo-${w}x${h}-bot-atacando`)
+        }
+      }
+      await botao('Pular').or(botao('Ir ao fim')).click({ timeout: 800 }).catch(() => {})
+      continue
+    }
+    vezes++
+    const cor = e.jogadores[e.vez].cor
+    const frente = territorios
+      .filter((t) => e.casas[t.id].dono === cor && t.vizinhos.some((v) => e.casas[v].dono !== cor))
+      .sort((a, b) => e.casas[b.id].exercitos - e.casas[a.id].exercitos)
+    if (e.fase === 'receber') {
+      if (await botao('Pôr').count()) await botao('Pôr').click()
+      for (const [c, n] of Object.entries(e.aColocar.continentes)) for (let k = 0; k < n; k++) await tocarNo(u, territorios.find((t) => t.continente === c && e.casas[t.id].dono === cor).id, true)
+      for (let k = 0; k < e.aColocar.livre; k++) await tocarNo(u, frente[0].id, true)
+      await botao('Ir atacar').or(botao('Passar a vez')).click()
+    } else if (e.fase === 'atacar') {
+      const de = frente[0]
+      const para = de?.vizinhos.filter((v) => e.casas[v].dono !== cor).sort((a, b) => e.casas[a].exercitos - e.casas[b].exercitos)[0]
+      if (de && e.casas[de.id].exercitos > e.casas[para].exercitos + 1) {
+        await tocarNo(u, de.id, true)
+        await espera(350)
+        await tocarNo(u, para, true)
+        await botao('Até o fim').click()
+        await pagina.locator('.dados-do-ataque:not([data-rolando])').waitFor()
+        if (await botao('Mover').count()) await botao('Mover').click()
+      }
+      if (await botao('Ir remanejar').count()) await botao('Ir remanejar').click()
+    } else await botao(/^(Pegar|Encerrar a vez)/, false).click()
+  }
+  await u.certo(`partida acabou (${vezes} passos meus)`, acabou, 1)
+  await u.certo('a jogada do bot aparece com seta', setas > 0, true)
+  await u.foto(`jogo-${w}x${h}-fim-de-partida`)
+  await u.fechar()
+  return new Set(['partida inteira'])
+}
+
 /** Caminhos que uma partida comum quase não visita. O estado guardado é mexido para chegar lá logo. */
 async function cantos(w, h) {
   const u = await abrir(w, h, { hash: 'jogar/' })
@@ -414,6 +474,7 @@ const cenas = [
   juntar(() => partida(390, 844, true, { semente: '3', rodadas: 2 })),
   juntar(() => cantos(844, 390)),
   juntar(() => partida(1366, 768, false, { semente: '11', rodadas: 2 })),
+  juntar(() => ateOFim(844, 390, '4')),
 ]
 // Um número depois do endereço roda só aquela partida.
 const so = process.argv[3]

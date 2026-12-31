@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { continentes, doContinente, territorios } from '../../comum/tabuleiro'
+import { continentes, doContinente, fronteira, territorio, territorios } from '../../comum/tabuleiro'
 import { APAGADA, LADO, misturar } from './Peca'
 
 const FUNDURA = 7
@@ -96,3 +96,25 @@ export const Etiquetas = ({ px }: { px: number }) => (
     })}
   </g>
 )
+
+/** De onde para onde. Some quando a linha daria a volta no mundo (Alasca e Vladivostok). */
+export function Seta({ de, para, cor, px }: { de: string; para: string; cor: string; px: number }) {
+  const [x0, y0] = territorio(de).ficha
+  const [x1, y1] = territorio(para).ficha
+  const longe = Math.hypot(x1 - x0, y1 - y0)
+  if (fronteira(de, para) && Math.abs(x1 - x0) > 500) return null
+  const [ux, uy] = [(x1 - x0) / longe, (y1 - y0) / longe]
+  const peca = Math.min(14 * px, longe * 0.3)
+  const ponta = 11 * px
+  const [ax, ay] = [x0 + ux * peca, y0 + uy * peca]
+  const [bx, by] = [x1 - ux * peca, y1 - uy * peca]
+  const [mx, my] = [bx - ux * ponta, by - uy * ponta]
+  const l = 6.5 * px
+  const d = `M${ax} ${ay}L${mx} ${my}M${bx} ${by}L${mx - uy * l} ${my + ux * l}L${mx + uy * l} ${my - ux * l}Z`
+  return (
+    <g className="seta" strokeLinejoin="round" strokeLinecap="round">
+      <path d={d} fill="#fff" stroke="#fff" strokeWidth={7 * px} />
+      <path d={d} fill={cor} stroke={cor} strokeWidth={3.5 * px} />
+    </g>
+  )
+}
