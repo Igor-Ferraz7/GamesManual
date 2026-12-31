@@ -72,8 +72,9 @@ export function Inicio({ abrir, abrirIndice, abrirRoteiro, verPassos }: Props) {
         <h2>Partida de teste</h2>
         <p>Treine as regras contra bots</p>
         <div className="acoes">
-          {/* O jogo é o Plano 2. Quando existir, vira link para jogar/. */}
-          <span className="em-breve">Em breve</span>
+          <a className="principal" href={`${import.meta.env.BASE_URL}jogar/`}>
+            {ler('partida') ? 'Continuar a partida' : 'Jogar'}
+          </a>
         </div>
       </section>
       <footer>

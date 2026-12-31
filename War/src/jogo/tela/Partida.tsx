@@ -1,0 +1,744 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { avioes, de, em, exercitos, O_, plural } from '../../comum/artigos'
+import { Mapa, type ControleDoMapa } from '../../comum/Mapa'
+import { AMARELO, Contador, Dado, DadoAzul, por, useRolagem, VERMELHO } from '../../comum/pecas'
+import { chanceDeConquistar, estragoMedio } from '../../comum/regras'
+import { continente, cores, doContinente, fronteira, nome, territorio, territorios } from '../../comum/tabuleiro'
+import { useMedidas } from '../../comum/Tela'
+import { atual, cabemEm, dele, faltaColocar, jogador, MAO, nomeDaCor, objetivoAtual, podemSair } from '../motor/estado'
+import { porQueNao } from '../motor/porQueNao'
+import type { Acao, Estado, Evento, Nao } from '../motor/tipos'
+import { nomeDaCarta } from '../professor/diario'
+import { Gaveta, type Aba } from './Gaveta'
+import { Peca, Simbolo } from './Peca'
+import { eu as quemSou, minhaVez, usePartida, type Partida as TPartida, type Ritmo } from './usePartida'
+
+type Atacou = Extract<Evento, { tipo: 'atacou' }>
+type Bombardeou = Extract<Evento, { tipo: 'bombardeou' }>
+type Ultimo = { terra: Atacou; vezes: number; euPerdi: number; elePerdeu: number } | { ar: Bombardeou }
+
+const FASES = [
+  { id: 'receber', nome: 'Receber', cor: '#2F9E4B' },
+  { id: 'atacar', nome: 'Atacar', cor: '#D7352B' },
+  { id: 'deslocar', nome: 'Remanejar', cor: '#1D63B0' },
+] as const
+
+/** Mistura com cinza, para apagar o que não dá para escolher agora. */
+const apagar = (hex: string) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.3 + [201, 214, 216][(i - 1) / 2] * 0.7).toString(16).padStart(2, '0')).join('')
+const CLARA = Object.fromEntries(cores.map((c) => [c.id, c.territorio]))
+const APAGADA = Object.fromEntries(cores.map((c) => [c.id, apagar(c.territorio)]))
+
+/** O cartão fica do lado contrário de onde a jogada acontece. */
+const xs = territorios.map((t) => t.ficha[0])
+const MEIO = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) * 0.42
+const ladoDoCartao = (ids: string[]) =>
+  ids.length && ids.reduce((s, id) => s + territorio(id).ficha[0], 0) / ids.length < MEIO ? 'direita' : 'esquerda'
+
+export function Partida({ inicial, sair }: { inicial: TPartida; sair: () => void }) {
+  const [ritmo, setRitmo] = useState<Ritmo>('normal')
+  const { estado: e, diario, fazer, desfazer, podeDesfazer, pular } = usePartida(inicial, ritmo)
+  const eu = quemSou(e)
+  const minha = minhaVez(e) && e.fase !== 'fim'
+  const mapa = useRef<ControleDoMapa>(null)
+  const { largura } = useMedidas()
+
+  const [origem, setOrigem] = useState<string | null>(null)
+  const [alvo, setAlvo] = useState<string | null>(null)
+  const [aereo, setAereo] = useState(false)
+  const [levar, setLevar] = useState<[string, string] | null>(null)
+  const [par, setPar] = useState<string | null>(null)
+  const [quantos, setQuantos] = useState(1)
+  const [ultimo, setUltimo] = useState<Ultimo | null>(null)
+  const [aviso, setAviso] = useState<Nao | null>(null)
+  const [semCartas, setSemCartas] = useState(false)
+  const [gaveta, setGaveta] = useState<Aba | null>(null)
+  const [viFim, setViFim] = useState(false)
+  const { rolando, face, rolar } = useRolagem()
+
+  const perto = useRef(false)
+  const limpar = () => {
+    // Se o mapa se aproximou sozinho, volta sozinho.
+    if (perto.current) mapa.current?.focar(null)
+    perto.current = false
+    setOrigem(null)
+    setAlvo(null)
+    setLevar(null)
+    setPar(null)
+    setUltimo(null)
+    setSemCartas(false)
+  }
+  useEffect(() => {
+    limpar()
+    setAereo(false)
+  }, [e.fase, e.vez, e.etapa])
+
+  // O aviso fica o tempo de ler.
+  useEffect(() => {
+    if (!aviso) return
+    const t = setTimeout(() => setAviso(null), 2500 + aviso.texto.length * 55)
+    return () => clearTimeout(t)
+  }, [aviso])
+
+  const tentar = (a: Acao): Evento[] | null => {
+    const r = fazer(a)
+    if (Array.isArray(r)) {
+      setAviso(null)
+      return r
+    }
+    setAviso(r)
+    return null
+  }
+
+  // Tocar no mapa
+  const c = (id: string) => e.casas[id]
+  const tocar = (id: string) => {
+    if (rolando) return
+    setAviso(null)
+    if (e.fase === 'fim') return
+    if (!minha) return setAviso({ codigo: 'R1-3', texto: `É a vez do ${nomeDaCor(atual(e).cor)}. Espere a sua, ou toque em Pular.` })
+    if (e.fase === 'ocupar') return void tentar({ tipo: 'ocupar', territorio: id })
+    if (e.fase === 'distribuir') return distribuir(id)
+    if (e.conquista || e.heranca || e.bombardeio) return setAviso(porQueNao(e, { tipo: 'encerrarFase' }))
+    if (e.fase === 'receber') return void tentar({ tipo: 'colocar', territorio: id, quantidade: 1 })
+    setLevar(null)
+    if (e.fase === 'atacar') return aereo ? mirar(id) : atacarTocando(id)
+    return deslocarTocando(id)
+  }
+
+  const distribuir = (id: string) => {
+    if (territorio(id).centro) return void tentar({ tipo: 'escolherCentro', territorio: id })
+    if (par === id) return setPar(null)
+    if (!par) {
+      if (c(id).dono) return setAviso({ codigo: 'PR-4', texto: `${O_(id)} já tem dono.` })
+      return setPar(id)
+    }
+    if (tentar({ tipo: 'escolherPar', territorios: [par, id] })) setPar(null)
+  }
+
+  const escolherOrigem = (id: string) => {
+    setOrigem(id)
+    setAlvo(null)
+    setUltimo(null)
+    const viz = territorio(id).vizinhos.filter((v) => (e.fase === 'atacar') === (c(v).dono !== eu))
+    if (mapa.current?.mostrar(id, viz, ladoDoCartao([id, ...viz]))) perto.current = true
+  }
+
+  const atacarTocando = (id: string) => {
+    if (id === origem) return limpar()
+    if (c(id).dono === eu) {
+      const erro = c(id).exercitos < 2 ? porQueNao(e, { tipo: 'atacar', de: id, para: id, dados: 1 }) : null
+      return erro ? setAviso(erro) : escolherOrigem(id)
+    }
+    if (!origem) return setAviso({ codigo: 'TE-1', texto: `Primeiro toque no território seu de onde sai o ataque. Depois toque no alvo.` })
+    const erro = porQueNao(e, { tipo: 'atacar', de: origem, para: id, dados: 1 })
+    if (erro) return setAviso(erro)
+    setAviso(null)
+    setAlvo(id)
+    setUltimo(null)
+    setQuantos(Math.min(3, c(origem).exercitos - 1))
+  }
+
+  const mirar = (id: string) => {
+    const erro = porQueNao(e, { tipo: 'bombardear', alvo: id, avioes: 1 })
+    if (erro) return setAviso(erro)
+    setAviso(null)
+    setAlvo(id)
+    setUltimo(null)
+    setQuantos(atual(e).base)
+  }
+
+  const deslocarTocando = (id: string) => {
+    if (id === origem) return limpar()
+    if (!origem) {
+      if (c(id).dono === eu && podemSair(e, id)) return escolherOrigem(id)
+      const vizinho = territorio(id).vizinhos[0]
+      return setAviso(porQueNao(e, { tipo: 'deslocar', de: id, para: territorio(id).vizinhos.find((v) => c(v).dono === eu) ?? vizinho, quantidade: 1 }))
+    }
+    const erro = porQueNao(e, mover(origem, id, 1))
+    // Tocou em outro lugar seu que também pode sair: troca a origem.
+    if (erro && c(id).dono === eu && podemSair(e, id) && !fronteira(origem, id)) {
+      escolherOrigem(id)
+      return setAviso(erro)
+    }
+    if (erro) return setAviso(erro)
+    setAviso(null)
+    setAlvo(id)
+    setQuantos(podemSair(e, origem))
+  }
+
+  /** Vizinho anda. Longe, só de Centro para Centro. */
+  const mover = (de: string, para: string, quantidade: number): Acao => ({
+    tipo: !fronteira(de, para) && territorio(de).centro && territorio(para).centro ? 'voar' : 'deslocar',
+    de,
+    para,
+    quantidade,
+  })
+
+  // Ataques
+  const umAtaque = (dados: number) => {
+    const r = tentar({ tipo: 'atacar', de: origem!, para: alvo!, dados })
+    return r?.find((x): x is Atacou => x.tipo === 'atacou')
+  }
+  const atacar = (ateOFim: boolean) =>
+    rolar(() => {
+      const soma = { vezes: 0, euPerdi: 0, elePerdeu: 0 }
+      let terra: Atacou | undefined
+      let noTerritorio = c(origem!).exercitos
+      let defesa = c(alvo!).exercitos
+      do {
+        const x = umAtaque(ateOFim ? Math.min(3, noTerritorio - 1) : quantos)
+        if (!x) break
+        terra = x
+        soma.vezes++
+        soma.euPerdi += x.dados.ataquePerde
+        soma.elePerdeu += x.dados.defesaPerde
+        noTerritorio -= x.dados.ataquePerde
+        defesa -= x.dados.defesaPerde
+      } while (ateOFim && defesa > 0 && noTerritorio > 1)
+      if (terra) setUltimo({ terra, ...soma })
+      if (defesa <= 0) setQuantos(Math.min(3, noTerritorio - 1))
+      else setQuantos((q) => Math.max(1, Math.min(q, 3, noTerritorio - 1)))
+    })
+
+  const bombardear = (a: Acao) =>
+    rolar(() => {
+      const ar = tentar(a)?.find((x): x is Bombardeou => x.tipo === 'bombardeou')
+      if (ar) setUltimo({ ar })
+    })
+
+  const usarCarta = (a: Acao) => {
+    if (a.tipo !== 'cartaAviao') return void tentar(a)
+    const erro = porQueNao(e, a)
+    if (erro) return setAviso(erro)
+    limpar()
+    setAlvo(a.territorio)
+    setGaveta(null)
+    bombardear(a)
+  }
+
+  // Terminou com o alvo: solta a seleção, mas deixa o resultado à vista.
+  useEffect(() => {
+    if (e.fase !== 'atacar' || aereo || e.conquista || !alvo || !origem) return
+    if (c(alvo).dono === eu) {
+      setAlvo(null)
+      setOrigem(null)
+    }
+  }, [e])
+
+  // O que dá para escolher agora
+  const falta = faltaColocar(e)
+  const meus = useMemo(() => new Set(dele(e, eu)), [e, eu])
+  const possiveis = useMemo(() => {
+    if (!minha) return null
+    if (e.fase === 'ocupar' || e.fase === 'distribuir')
+      return new Set(territorios.filter((t) => !c(t.id).dono).map((t) => t.id))
+    if (e.fase === 'receber') return falta ? new Set([...meus].filter((id) => cabemEm(e, id))) : null
+    if (e.conquista) return new Set([e.conquista.de, e.conquista.para])
+    if (e.bombardeio) return new Set([e.bombardeio.alvo])
+    if (e.fase === 'atacar') {
+      if (aereo) return new Set(territorios.filter((t) => c(t.id).dono !== eu && c(t.id).exercitos > 1).map((t) => t.id))
+      if (origem) return new Set([origem, ...territorio(origem).vizinhos.filter((v) => c(v).dono !== eu)])
+      return new Set([...meus].filter((id) => c(id).exercitos > 1 && territorio(id).vizinhos.some((v) => c(v).dono !== eu)))
+    }
+    if (origem) return new Set([origem, ...[...meus].filter((id) => id !== origem && !porQueNao(e, mover(origem, id, 1)))])
+    return new Set([...meus].filter((id) => podemSair(e, id)))
+  }, [e, minha, origem, aereo, meus, falta])
+
+  const pintar = useMemo(
+    () => (id: string) => {
+      const { dono } = c(id)
+      if (!dono) return !possiveis || possiveis.has(id) ? '#ffffff' : '#c9d6d8'
+      return !possiveis || possiveis.has(id) ? CLARA[dono] : APAGADA[dono]
+    },
+    [e, possiveis],
+  )
+
+  const pecas = (px: number) =>
+    territorios.map((t) => {
+      const { dono, exercitos: n } = c(t.id)
+      return (
+        <g key={t.id} transform={`translate(${t.ficha[0]} ${t.ficha[1]}) scale(${px * 0.95})`}>
+          {t.centro && (
+            <g transform="translate(11 -11)">
+              <circle r="6.5" fill="#fff" stroke="#0F2430" strokeWidth="1.8" />
+              <path d="M0-6.5V6.5M-6.5 0H6.5" stroke="#0F2430" strokeWidth="1.4" />
+              <circle r="2.2" fill="#D7352B" />
+            </g>
+          )}
+          {dono && <Peca cor={dono} numero={n} />}
+        </g>
+      )
+    })
+
+  // Fim de vez
+  const mao = jogador(e, eu).cartas.length
+  const principal = (() => {
+    if (e.fase === 'receber') return { nome: e.etapa === 'volta1' ? 'Passar a vez' : 'Ir atacar', acao: () => tentar({ tipo: 'encerrarFase' }) }
+    if (e.fase === 'atacar') return { nome: 'Ir remanejar', acao: () => tentar({ tipo: 'encerrarFase' }) }
+    if (e.conquistou && mao < MAO) return { nome: `Pegar ${plural(Math.min(3, MAO - mao), 'carta', 'cartas')}`, acao: () => tentar({ tipo: 'pegarCartas' }) }
+    return { nome: 'Encerrar a vez', acao: () => tentar({ tipo: 'encerrarVez' }) }
+  })()
+
+  const alvoDaCarta = e.bombardeio?.alvo
+  const cartao = cartaoDeAcao()
+  const emJogo = e.conquista
+    ? [e.conquista.de, e.conquista.para]
+    : alvoDaCarta
+      ? [alvoDaCarta]
+      : origem
+        ? [origem, ...territorio(origem).vizinhos.filter((v) => (e.fase === 'atacar') === (c(v).dono !== eu))]
+        : alvo
+          ? [alvo]
+          : []
+  const lado = minha ? ladoDoCartao(emJogo) : 'esquerda'
+
+  return (
+    <div className="partida">
+      <div className="campo" data-lado={lado}>
+        <Mapa
+          controle={mapa}
+          rotulo="Tabuleiro"
+          margem={largura >= 1000 ? 306 : 206}
+          aoTocar={tocar}
+          aoSegurar={minha && e.fase === 'receber' ? tocar : undefined}
+          cor={pintar}
+          fortes={[origem, alvo, par, alvoDaCarta, e.conquista?.para].filter((x) => x != null)}
+          nomes={[origem, alvo, par, alvoDaCarta].filter((x) => x != null)}
+          pecas={pecas}
+        />
+      </div>
+      <button className="ordem" aria-label="Jogadores" onClick={() => setGaveta(gaveta === 'mesa' ? null : 'mesa')}>
+        {e.jogadores.map((j, i) => (
+          <span key={j.cor} data-vez={i === e.vez && e.fase !== 'fim'} data-fora={!j.vivo}>
+            <svg viewBox="-14 -14 28 28" role="img" aria-label={`${nomeDaCor(j.cor)}: ${dele(e, j.cor).length} territórios`}>
+              <Peca cor={j.cor} numero={dele(e, j.cor).length} />
+            </svg>
+            {j.humano && <small>você</small>}
+          </span>
+        ))}
+      </button>
+
+      {cartao && (
+        <div className="cartao" data-lado={lado} aria-live="polite">
+          {cartao}
+        </div>
+      )}
+
+      {aviso && (
+        <p className="por-que-nao" role="alert">
+          {aviso.texto}
+        </p>
+      )}
+
+      <nav className="barra-do-jogo">
+        <button className="menu" aria-label="Partida" onClick={() => setGaveta(gaveta === 'mesa' ? null : 'mesa')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        {minha && e.etapa !== 'preparacao' ? (
+          <ol className="trilha">
+            {FASES.map((f) => (
+              <li key={f.id} aria-current={f.id === e.fase ? 'step' : undefined} style={{ ['--cor' as string]: f.cor }}>
+                {f.nome}
+                {f.id === 'receber' && e.fase === 'receber' && falta > 0 && <b>{falta}</b>}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="de-quem">
+            <Simbolo cor={atual(e).cor} />
+            {e.fase === 'fim' ? 'Fim da partida' : minha ? 'Você escolhe' : `Vez do ${nomeDaCor(atual(e).cor)}`}
+          </p>
+        )}
+        <span className="espaco" />
+        <button aria-pressed={gaveta === 'cartas'} onClick={() => setGaveta(gaveta === 'cartas' ? null : 'cartas')}>
+          Cartas <b>{mao}</b>
+        </button>
+        <button aria-pressed={gaveta === 'objetivo'} onClick={() => setGaveta(gaveta === 'objetivo' ? null : 'objetivo')}>
+          Objetivo
+        </button>
+        <button aria-pressed={gaveta === 'diario'} onClick={() => setGaveta(gaveta === 'diario' ? null : 'diario')}>
+          Diário
+        </button>
+        {e.fase === 'fim' ? (
+          <button className="principal" onClick={sair}>
+            Nova partida
+          </button>
+        ) : minha && e.etapa !== 'preparacao' ? (
+          <button className="principal" disabled={rolando} data-pronto={!(e.fase === 'receber' && falta)} onClick={principal.acao}>
+            {principal.nome}
+          </button>
+        ) : (
+          !minha && (
+            <button className="principal" onClick={pular}>
+              Pular
+            </button>
+          )
+        )}
+      </nav>
+
+      {gaveta && (
+        <Gaveta
+          aba={gaveta}
+          estado={e}
+          eu={eu}
+          diario={diario}
+          ritmo={ritmo}
+          mudarRitmo={setRitmo}
+          fazer={(a) => (minha ? usarCarta(a) : setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' }))}
+          transportar={(cartas, de, para) => {
+            if (!minha) return setAviso({ codigo: 'VZ-2', texto: 'Cartas, só na sua vez.' })
+            const erro = porQueNao(e, { tipo: 'transportar', cartas, de, para, quantidade: 1 })
+            if (erro) return setAviso(erro)
+            limpar()
+            setLevar(cartas)
+            setOrigem(de)
+            setAlvo(para)
+            setQuantos(c(de).exercitos - 1)
+            setGaveta(null)
+          }}
+          sair={sair}
+          fechar={() => setGaveta(null)}
+        />
+      )}
+
+      {e.vencedor && !viFim && <Fim estado={e} eu={eu} ver={() => setViFim(true)} sair={sair} />}
+    </div>
+  )
+
+  function cartaoDeAcao() {
+    if (e.fase === 'fim') return null
+    if (!minha) {
+      const l = diario.at(-1)
+      return l ? <p>{l.texto}</p> : null
+    }
+    if (rolando) return <Resultado rolando face={face} ultimo={null} ar={aereo || !!alvoDaCarta || (!origem && !!alvo)} dados={origem ? [quantos, Math.min(3, c(alvo!).exercitos)] : [0, 0]} />
+    if (e.fase === 'ocupar') return <p>Toque em um território vago para ocupar.</p>
+    if (e.fase === 'distribuir')
+      return (
+        <>
+          <h3>Escolha um</h3>
+          <p>
+            <b>1 Centro</b> que sobrou, com 2 exércitos, ou <b>2 territórios</b> vagos de continentes diferentes, com 1 em cada.
+          </p>
+          {par && <p>{nome(par)} e…</p>}
+        </>
+      )
+    if (e.conquista) {
+      const { para, max } = e.conquista
+      return (
+        <>
+          {ultimo && <Resultado ultimo={ultimo} face={face} />}
+          <h3>{O_(para)} é sua conquista!</h3>
+          <Contador nome={`Quantos entram? Até ${max}`} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} cor="#1E7A38" />
+          <button className="forte" onClick={() => tentar({ tipo: 'moverConquista', quantidade: Math.min(quantos, max) })}>
+            Mover
+          </button>
+        </>
+      )
+    }
+    if (e.heranca) return <Heranca cartas={e.heranca.cartas} quantas={e.heranca.quantas} pegar={(cartas) => tentar({ tipo: 'herdar', cartas })} />
+    if (e.bombardeio)
+      return (
+        <>
+          {ultimo && <Resultado ultimo={ultimo} face={face} />}
+          <p>
+            {avioes(e.bombardeio.avioes)} contra {exercitos(c(e.bombardeio.alvo).exercitos)} {em(e.bombardeio.alvo)}.
+          </p>
+          <div className="lado-a-lado">
+            <button className="forte" onClick={() => bombardear({ tipo: 'continuarBombardeio' })}>
+              Mais uma
+            </button>
+            <button onClick={() => tentar({ tipo: 'pararBombardeio' })}>Parar</button>
+          </div>
+        </>
+      )
+    if (levar && origem && alvo) {
+      const max = c(origem).exercitos - 1
+      return (
+        <>
+          <h3>
+            {nome(origem)} → {nome(alvo)}
+          </h3>
+          <Contador nome="Quantos vão" valor={quantos} min={1} max={max} mudar={setQuantos} cor="#1D63B0" />
+          <div className="lado-a-lado">
+            <button className="forte" onClick={() => tentar({ tipo: 'transportar', cartas: levar, de: origem, para: alvo, quantidade: quantos }) && limpar()}>
+              Transportar
+            </button>
+            <button onClick={limpar}>Cancelar</button>
+          </div>
+        </>
+      )
+    }
+    if (e.fase === 'receber') return <Colocar e={e} territorios={meus.size} falta={falta} tentar={tentar} desfazer={podeDesfazer ? desfazer : undefined} />
+    if (e.fase === 'atacar') {
+      const { base } = atual(e)
+      if (aereo) {
+        if (!alvo)
+          return (
+            <>
+              {ultimo && <Resultado ultimo={ultimo} face={face} />}
+              <p>Toque em qualquer inimigo com 2 ou mais. Não precisa ser vizinho.</p>
+              <button onClick={() => (limpar(), setAereo(false))}>Voltar para terra</button>
+            </>
+          )
+        if (!base || c(alvo).exercitos < 2)
+          return (
+            <>
+              {ultimo && <Resultado ultimo={ultimo} face={face} />}
+              <button onClick={() => (limpar(), setAereo(base > 0))}>Certo</button>
+            </>
+          )
+        const n = Math.min(quantos, base)
+        return (
+          <>
+            {ultimo && <Resultado ultimo={ultimo} face={face} />}
+            <h3>
+              {nome(alvo)}, com {c(alvo).exercitos}
+            </h3>
+            <Contador nome={`Aviões, da base (${base})`} valor={n} min={1} max={base} mudar={setQuantos} cor="#1D63B0" />
+            <p className="dica">Tira {estragoMedio(n, c(alvo).exercitos).toFixed(1).replace('.', ',')} em média. Sempre sobra 1.</p>
+            <div className="lado-a-lado">
+              <button className="forte" onClick={() => bombardear({ tipo: 'bombardear', alvo, avioes: n })}>
+                Bombardear
+              </button>
+              <button onClick={() => (limpar(), setAereo(false))}>Terra</button>
+            </div>
+          </>
+        )
+      }
+      if (origem && alvo && c(alvo).dono !== eu) {
+        const noTerritorio = c(origem).exercitos
+        const max = Math.min(3, noTerritorio - 1)
+        return (
+          <>
+            {ultimo && <Resultado ultimo={ultimo} face={face} />}
+            <h3>
+              {nome(origem)} {noTerritorio} × {c(alvo).exercitos} {nome(alvo)}
+            </h3>
+            {max < 1 ? (
+              <>
+                <p>Sobrou 1 {em(origem)}. Ele não ataca.</p>
+                <button onClick={limpar}>Certo</button>
+              </>
+            ) : (
+              <>
+                <div className="quantos-dados" role="group" aria-label="Dados do ataque">
+                  <p className="chance">
+                    <b>{por(chanceDeConquistar(noTerritorio, c(alvo).exercitos))}</b> de chance
+                  </p>
+                  {[1, 2, 3].map((n) => (
+                    <button key={n} aria-pressed={n === Math.min(quantos, max)} disabled={n > max} onClick={() => setQuantos(n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <div className="lado-a-lado">
+                  <button className="forte" onClick={() => atacar(false)}>
+                    Atacar 1 vez
+                  </button>
+                  <button onClick={() => atacar(true)}>Até o fim</button>
+                </div>
+              </>
+            )}
+          </>
+        )
+      }
+      return (
+        <>
+          {ultimo && !origem && <Resultado ultimo={ultimo} face={face} />}
+          <p>{origem ? `Ataque saindo ${de(origem)}. Toque em um vizinho aceso.` : 'Toque no território seu que vai atacar.'}</p>
+          {base > 0 && !origem && <button onClick={() => (limpar(), setAereo(true))}>Usar aviões ({base})</button>}
+        </>
+      )
+    }
+    // Remanejar
+    if (semCartas)
+      return (
+        <>
+          <p>Você conquistou e ainda não pegou as cartas.{e.opcoes.esqueceuPerdeu && ' Se encerrar assim, fica sem elas.'}</p>
+          <div className="lado-a-lado">
+            <button className="forte" onClick={() => tentar({ tipo: 'pegarCartas' })}>
+              Pegar cartas
+            </button>
+            <button onClick={() => tentar({ tipo: 'encerrarVez' })}>Encerrar sem</button>
+          </div>
+        </>
+      )
+    if (origem && alvo) {
+      const max = podemSair(e, origem)
+      const a = mover(origem, alvo, Math.min(quantos, max))
+      return (
+        <>
+          <h3>
+            {nome(origem)} → {nome(alvo)}
+          </h3>
+          <Contador nome={a.tipo === 'voar' ? 'Voando, de Centro para Centro' : 'Quantos andam'} valor={Math.min(quantos, max)} min={1} max={max} mudar={setQuantos} cor="#1D63B0" />
+          <div className="lado-a-lado">
+            <button className="forte" onClick={() => tentar(a) && limpar()}>
+              {a.tipo === 'voar' ? 'Voar' : 'Mover'}
+            </button>
+            <button onClick={limpar}>Cancelar</button>
+          </div>
+        </>
+      )
+    }
+    return (
+      <>
+        <p>{origem ? `Para onde? Toque em um aceso.` : 'Quer mudar exércitos de lugar? Toque de onde eles saem.'}</p>
+        {e.conquistou && mao < MAO && !origem && <button onClick={() => setSemCartas(true)}>Encerrar sem pegar cartas</button>}
+        {e.conquistou && mao >= MAO && !origem && <p className="dica">Mão cheia. Para pegar cartas novas, use ou descarte alguma antes.</p>}
+      </>
+    )
+  }
+}
+
+type DeColocar = { e: Estado; territorios: number; falta: number; tentar: (a: Acao) => unknown; desfazer?: () => void }
+
+/** A conta aberta: cada parte diz de onde veio e onde pode entrar. */
+function Colocar({ e, territorios: n, falta, tentar, desfazer }: DeColocar) {
+  const conts = Object.entries(e.aColocar.continentes).filter(([, n]) => n)
+  const ces = Object.entries(e.aColocar.centros).filter(([, n]) => n)
+  return (
+    <>
+      <div className="titulo">
+        <h3>{falta ? `Coloque ${falta}` : 'Tudo colocado'}</h3>
+        {desfazer && <button onClick={desfazer}>Desfazer</button>}
+      </div>
+      {falta > 0 && (
+        <ul className="a-colocar">
+          {e.aColocar.livre > 0 && (
+            <li>
+              <b>{e.aColocar.livre}</b>
+              <span>
+                onde quiser <small>{n < 6 ? 'mínimo' : `${n} ÷ 2`}</small>
+              </span>
+            </li>
+          )}
+          {conts.map(([id, q]) => (
+            <li key={id}>
+              <b>{q}</b>
+              <span>
+                só na {continente(id).nome} {conts.length < 2 && <small>{doContinente(id).every((t) => e.casas[t.id].dono === atual(e).cor) ? 'inteira' : 'maioria'}</small>}
+              </span>
+            </li>
+          ))}
+          {ces.length > 0 && (
+            <li>
+              <b>{ces.length}</b>
+              <span>nos Centros</span>
+              <button onClick={() => ces.forEach(([id]) => tentar({ tipo: 'colocar', territorio: id, quantidade: 1 }))}>Pôr</button>
+            </li>
+          )}
+        </ul>
+      )}
+    </>
+  )
+}
+
+type DeResultado = { ultimo: Ultimo | null; face: () => number; rolando?: boolean; ar?: boolean; dados?: number[] }
+
+function Resultado({ ultimo, face, rolando, ar, dados = [3, 3] }: DeResultado) {
+  if (rolando)
+    return (
+      <div className="dados-do-ataque" data-rolando>
+        {ar ? (
+          <div>
+            <DadoAzul tipo="antiaereo" valor={face() % 3} />
+            <DadoAzul tipo="bomba" valor={face() % 4} />
+          </div>
+        ) : (
+          Array.from({ length: Math.max(...dados) }, (_, i) => (
+            <div key={i}>
+              {i < dados[0] ? <Dado valor={face()} cor={VERMELHO} /> : <i />}
+              <b />
+              {i < dados[1] ? <Dado valor={face()} cor={AMARELO} /> : <i />}
+            </div>
+          ))
+        )}
+      </div>
+    )
+  if (!ultimo) return null
+  if ('ar' in ultimo) {
+    const { ar: x } = ultimo
+    return (
+      <div className="dados-do-ar">
+        <DadoAzul tipo="antiaereo" valor={x.antiaereo} />
+        <span>{x.abatidos ? plural(x.abatidos, 'avião abatido', 'aviões abatidos') : 'A defesa errou'}</span>
+        {x.bombas !== null && (
+          <>
+            <DadoAzul tipo="bomba" valor={x.bombas} />
+            <span>{x.destruidos ? `${exercitos(x.destruidos)} a menos` : 'Bomba errou'}</span>
+          </>
+        )}
+      </div>
+    )
+  }
+  const { terra, vezes, euPerdi, elePerdeu } = ultimo
+  return (
+    <>
+      <div className="dados-do-ataque">
+        {Array.from({ length: Math.max(terra.dados.ataque.length, terra.dados.defesa.length) }, (_, i) => {
+          const x = terra.dados.pares[i]
+          return (
+            <div key={i} data-vence={x?.vence} title={!x ? 'Sem par: não conta' : x.vence === 'ataque' ? 'Defesa perde 1' : 'Ataque perde 1'}>
+              {i < terra.dados.ataque.length ? <Dado valor={terra.dados.ataque[i]} cor={VERMELHO} /> : <i />}
+              <b>{x && (x.ataque > x.defesa ? '>' : x.ataque < x.defesa ? '<' : '=')}</b>
+              {i < terra.dados.defesa.length ? <Dado valor={terra.dados.defesa[i]} cor={AMARELO} /> : <i />}
+            </div>
+          )
+        })}
+      </div>
+      <p className="perdas">
+        {vezes > 1 && `${vezes} jogadas. `}Você −{euPerdi}, {nomeDaCor(terra.contra)} −{elePerdeu}
+        {vezes === 1 && terra.dados.pares.some((x) => x.ataque === x.defesa) && <small>Empate: a defesa ganha.</small>}
+      </p>
+    </>
+  )
+}
+
+function Heranca({ cartas, quantas, pegar }: { cartas: string[]; quantas: number; pegar: (c: string[]) => void }) {
+  const [quais, setQuais] = useState<string[]>([])
+  return (
+    <>
+      <h3>Escolha {quantas} para ficar</h3>
+      <div className="herdar">
+        {cartas.map((c) => (
+          <button key={c} aria-pressed={quais.includes(c)} onClick={() => setQuais(quais.includes(c) ? quais.filter((x) => x !== c) : [...quais, c].slice(-quantas))}>
+            {nomeDaCarta(c)}
+          </button>
+        ))}
+      </div>
+      <button className="forte" onClick={() => pegar(quais)}>
+        Ficar com estas
+      </button>
+    </>
+  )
+}
+
+function Fim({ estado, eu, ver, sair }: { estado: Estado; eu: string; ver: () => void; sair: () => void }) {
+  const { cor, motivo } = estado.vencedor!
+  return (
+    <div className="fim" role="dialog" aria-modal="true" aria-label="Fim da partida">
+      <div>
+        <Simbolo cor={cor} tamanho={64} />
+        <h2>{cor === eu ? 'Você venceu!' : `${nomeDaCor(cor)} venceu`}</h2>
+        <p>
+          {motivo === 'objetivo'
+            ? `Objetivo: ${objetivoAtual(estado, cor).texto}`
+            : motivo === 'ultimo'
+              ? 'Foi o último que restou no mapa.'
+              : 'Mais territórios no fim da rodada 8.'}
+        </p>
+        <div className="lado-a-lado">
+          <button className="forte" onClick={sair}>
+            Nova partida
+          </button>
+          <button onClick={ver}>Ver o mapa</button>
+        </div>
+      </div>
+    </div>
+  )
+}

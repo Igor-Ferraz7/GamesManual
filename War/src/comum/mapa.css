@@ -30,6 +30,7 @@
 .fortes,
 .trajeto,
 .centro,
+.pecas,
 .mapa text {
   pointer-events: none;
 }
@@ -65,4 +66,21 @@
   .paises path {
     transition: none;
   }
+}
+
+.ver-tudo {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 21px;
+  background: #0f2430;
+  color: #fff;
+  font: 600 17px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.mapa * {
+  -webkit-tap-highlight-color: transparent;
 }

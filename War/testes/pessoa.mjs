@@ -1,5 +1,5 @@
 // Uma pessoa usando o site: abre, desliza, toca e confere. Serve a toque.mjs e experimentar.mjs.
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
@@ -11,6 +11,8 @@ let feitos = 0
 let navegador
 let endereco
 
+export const dados = (n) => JSON.parse(readFileSync(new URL(`../war2-base/dados/${n}.json`, import.meta.url), 'utf8'))
+export const territorios = dados('territorios')
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 /** Roda as partes ao mesmo tempo, no endereço passado ou no site já montado. */
@@ -39,7 +41,7 @@ export async function abrir(w, h, { toque = true, hash = '', iphone = false, bas
   const nome = `${w}x${h}${iphone ? ' sem tela cheia' : ''}`
   pagina.on('pageerror', (e) => falhas.push(`${nome}: ${e.message}`))
   await pagina.goto(base + hash, { timeout: 30000 })
-  await pagina.locator('[data-slide], .inicio, .roteiro').first().waitFor({ timeout: 30000 })
+  await pagina.locator('[data-slide], .inicio, .roteiro, .configurar').first().waitFor({ timeout: 30000 })
   const cdp = await contexto.newCDPSession(pagina)
   const girada = () => pagina.locator('.tela').getAttribute('data-girada').then((v) => v === 'true')
 
@@ -98,4 +100,15 @@ export async function abrir(w, h, { toque = true, hash = '', iphone = false, bas
     fechar: () => contexto.close(),
   }
   return u
+}
+
+/** Toca no lugar da ficha do território, onde quer que ele esteja na tela. */
+export async function tocarNo(u, id, toque) {
+  const [fx, fy] = territorios.find((t) => t.id === id).ficha
+  const p = await u.pagina.evaluate(([x, y]) => {
+    const r = new DOMPoint(x, y).matrixTransform(document.querySelector('.mapa svg > g').getScreenCTM())
+    return [r.x, r.y]
+  }, [fx, fy])
+  if (toque) await u.pagina.touchscreen.tap(...p)
+  else await u.pagina.mouse.click(...p)
 }

@@ -85,7 +85,7 @@
 }
 
 .acoes button,
-.em-breve {
+.acoes a {
   box-sizing: border-box;
   min-height: 48px;
   padding: 0 16px;
@@ -102,10 +102,11 @@
   color: var(--escuro);
 }
 
-.em-breve {
+.acoes a {
   display: inline-flex;
   align-items: center;
-  border-style: dashed;
+  justify-content: center;
+  text-decoration: none;
 }
 
 .inicio footer {
@@ -151,7 +152,7 @@
     margin: 10px 0 26px;
   }
   .acoes button,
-  .em-breve {
+  .acoes a {
     min-height: 56px;
     font-size: 22px;
   }

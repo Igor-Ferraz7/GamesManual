@@ -27,17 +27,18 @@ export function deslize(de: Ponto, ate: Ponto, ms: number): Gesto {
 
 const entre = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
-export function limitar(z: Zoom, m: Area): Zoom {
-  if (z.s <= 1) return SEM_ZOOM
+/** `margem`: quanto o mapa pode passar dos lados, para sair de baixo de um cartão. */
+export function limitar(z: Zoom, m: Area, margem = 0): Zoom {
+  if (z.s <= 1 && !margem) return SEM_ZOOM
   return {
     s: z.s,
-    x: entre(z.x, m.largura * (1 - z.s), 0),
+    x: entre(z.x, m.largura * (1 - z.s) - margem, margem),
     y: entre(z.y, m.altura * (1 - z.s), 0),
   }
 }
 
 /** O ponto do slide que estava entre os dedos continua entre os dedos. */
-export function pinca(antes: Zoom, de: [Ponto, Ponto], ate: [Ponto, Ponto], m: Area): Zoom {
+export function pinca(antes: Zoom, de: [Ponto, Ponto], ate: [Ponto, Ponto], m: Area, margem = 0): Zoom {
   const meio = ([a, b]: [Ponto, Ponto]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
   const abertura = ([a, b]: [Ponto, Ponto]) => Math.hypot(a.x - b.x, a.y - b.y) || 1
   const s = entre((antes.s * abertura(ate)) / abertura(de), 1, 5)
@@ -50,5 +51,6 @@ export function pinca(antes: Zoom, de: [Ponto, Ponto], ate: [Ponto, Ponto], m: A
       y: m1.y - ((m0.y - antes.y) / antes.s) * s,
     },
     m,
+    margem,
   )
 }

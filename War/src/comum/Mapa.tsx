@@ -7,19 +7,24 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type ReactNode,
   type Ref,
 } from 'react'
 import mapa from '../../war2-base/dados/mapa.json'
 import { FOLGA, limitar, paraLocal, pinca, SEM_ZOOM, type Area, type Ponto, type Zoom } from './gestos'
 import { useMedidas } from './Tela'
-import { caixa, doContinente, fronteiras, territorios, type Caixa } from './tabuleiro'
+import { caixa, doContinente, fronteiras, territorio, territorios, type Caixa } from './tabuleiro'
 import './mapa.css'
 
 const [VX, VY, VL, VA] = mapa.viewBox
 // Do mais largo para o mais perto da costa.
 const ANEIS = [...mapa.aneisDeCosta].reverse().map((d, i) => ({ d, cor: ['#c2dee2', '#cce3e7', '#d8eaec'][i] }))
 
-export type ControleDoMapa = { focar: (continente: string | null) => void }
+export type ControleDoMapa = {
+  focar: (continente: string | null) => void
+  /** Garante a origem e os alvos à vista, fora do cartão. Diz se precisou mexer no mapa. */
+  mostrar: (origem: string, alvos: string[], cartao: 'esquerda' | 'direita') => boolean
+}
 
 type Props = {
   /** Cor de cada território. Sem isto, a cor própria do mapa. */
@@ -31,6 +36,12 @@ type Props = {
   /** Sequência de territórios ligada por uma linha. */
   trajeto?: string[]
   aoTocar?: (id: string) => void
+  /** Dedo parado em cima: repete enquanto segurar. */
+  aoSegurar?: (id: string) => void
+  /** Peças por cima do mapa, no lugar das marcas de Centro. `px` é 1 pixel da tela. */
+  pecas?: (px: number) => ReactNode
+  /** Largura do cartão que fica por cima de um dos lados. */
+  margem?: number
   /** Continente mostrado de perto ao abrir. */
   foco?: string
   controle?: Ref<ControleDoMapa>
@@ -71,7 +82,7 @@ const juntar = (cs: Caixa[]): Caixa => ({
 })
 
 /** Mapa com toque, pinça, arraste e roda do mouse. Serve ao guia e ao jogo. */
-export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, controle, rotulo }: Props) {
+export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, aoSegurar, pecas, margem = 0, foco, controle, rotulo }: Props) {
   const medidas = useMedidas()
   const caixaRef = useRef<HTMLDivElement>(null)
   const grupo = useRef<SVGGElement>(null)
@@ -100,9 +111,12 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
     return () => olheiro.disconnect()
   }, [])
 
-  const zoomEm = (continente: string | null): Zoom => {
-    if (!continente || !base) return SEM_ZOOM
-    const c = juntar(doContinente(continente).map((t) => caixa(t.id)))
+  // Com cartão por cima, o mapa inteiro encosta no outro lado: só o oceano fica embaixo dele.
+  const inteiro: Zoom = margem ? { s: 0.94, x: a.largura * 0.09, y: a.altura * 0.03 } : SEM_ZOOM
+  const zoomEm = (continente: string | null): Zoom =>
+    continente && base ? enquadrar(juntar(doContinente(continente).map((t) => caixa(t.id)))) : inteiro
+
+  const enquadrar = (c: Caixa): Zoom => {
     const s = Math.min(6, Math.max(1, Math.min(a.largura / ((c.x1 - c.x0) * base), a.altura / ((c.y1 - c.y0) * base)) * 0.8))
     return limitar(
       {
@@ -132,7 +146,35 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
     animacao.current = requestAnimationFrame(quadro)
   }
   useEffect(() => () => cancelAnimationFrame(animacao.current), [])
-  useImperativeHandle(controle, () => ({ focar: (c) => irPara(zoomEm(c)) }))
+  useImperativeHandle(controle, () => ({
+    focar: (c) => irPara(zoomEm(c)),
+    mostrar(origem, alvos, cartao) {
+      const pontos = [origem, ...alvos].map((id) => territorio(id).ficha)
+      const z = vivo.current
+      const naTela = pontos.map(([x, y]) => [z.x + z.s * (x * base + ox), z.y + z.s * (y * base + oy)])
+      const [x0, x1] = cartao === 'esquerda' ? [margem, a.largura] : [0, a.largura - margem]
+      const visiveis = naTela.every(([x, y]) => x > x0 + 16 && x < x1 - 16 && y > 14 && y < a.altura - 14)
+      const c = caixa(origem)
+      if (visiveis && Math.min(c.x1 - c.x0, c.y1 - c.y0) * base * z.s >= 44) return false
+
+      const xs = pontos.map((p) => p[0])
+      const ys = pontos.map((p) => p[1])
+      const [l, r, cima, baixo] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      const s = Math.min(3.2, (x1 - x0 - 90) / ((r - l) * base || 1), (a.altura - 90) / ((baixo - cima) * base || 1))
+      // Alasca e Vladivostok ficam nas pontas: aí só o mapa inteiro mostra os dois.
+      const ate =
+        s < 1
+          ? inteiro
+          : limitar(
+              { s, x: (x0 + x1) / 2 - s * (((l + r) / 2) * base + ox), y: a.altura / 2 - s * (((cima + baixo) / 2) * base + oy) },
+              a,
+              margem,
+            )
+      if (Math.abs(ate.s - z.s) < 0.05 && Math.hypot(ate.x - z.x, ate.y - z.y) < 8) return false
+      irPara(ate)
+      return true
+    },
+  }))
 
   // Ao abrir ou virar a tela, volta ao enquadramento inicial.
   useLayoutEffect(() => {
@@ -145,6 +187,10 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
   const dedos = useRef(new Map<number, Ponto>())
   const inicio = useRef({ zoom: SEM_ZOOM, dedos: [] as Ponto[] })
   const arrastou = useRef(false)
+  const segurando = useRef(0)
+  const segurou = useRef(false)
+  const soltar = () => clearTimeout(segurando.current)
+  useEffect(() => soltar, [])
 
   const local = (e: { clientX: number; clientY: number }): Ponto => {
     const el = caixaRef.current!
@@ -153,6 +199,9 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
       p = { x: p.x - n.offsetLeft, y: p.y - n.offsetTop }
     return p
   }
+  // A função muda a cada desenho. Quem está segurando usa sempre a atual.
+  const segurar = useRef(aoSegurar)
+  segurar.current = aoSegurar
   const recomecar = () => (inicio.current = { zoom: vivo.current, dedos: [...dedos.current.values()] })
 
   const desceu = (e: PointerEvent) => {
@@ -161,27 +210,39 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
     dedos.current.set(e.pointerId, local(e))
     arrastou.current = dedos.current.size > 1
     recomecar()
+    soltar()
+    segurou.current = false
+    const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id')
+    if (!id || arrastou.current || !segurar.current) return
+    const repetir = () => {
+      segurou.current = true
+      segurar.current?.(id)
+      segurando.current = window.setTimeout(repetir, 130)
+    }
+    segurando.current = window.setTimeout(repetir, 420)
   }
   const moveu = (e: PointerEvent) => {
     if (!dedos.current.has(e.pointerId)) return
     dedos.current.set(e.pointerId, local(e))
     const agora = [...dedos.current.values()]
     const { zoom: antes, dedos: de } = inicio.current
-    if (agora.length === 2) return pintar(pinca(antes, de as [Ponto, Ponto], agora as [Ponto, Ponto], a))
+    if (agora.length === 2) return pintar(pinca(antes, de as [Ponto, Ponto], agora as [Ponto, Ponto], a, margem))
     const dx = agora[0].x - de[0].x
     const dy = agora[0].y - de[0].y
     if (!arrastou.current) {
       if (Math.hypot(dx, dy) < FOLGA) return
+      soltar()
       arrastou.current = true
       e.currentTarget.setPointerCapture(e.pointerId)
     }
-    pintar(limitar({ s: antes.s, x: antes.x + dx, y: antes.y + dy }, a))
+    pintar(limitar({ s: antes.s, x: antes.x + dx, y: antes.y + dy }, a, margem))
   }
   const subiu = (e: PointerEvent) => {
+    soltar()
     if (!dedos.current.delete(e.pointerId)) return
     if (dedos.current.size) return recomecar()
     setZoom(vivo.current)
-    if (arrastou.current || e.type === 'pointercancel') return
+    if (arrastou.current || segurou.current || e.type === 'pointercancel') return
     const id = (e.target as Element).closest('[data-id]')?.getAttribute('data-id')
     if (id) aoTocar?.(id)
   }
@@ -194,7 +255,7 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
       const p = local(e)
       const antes = vivo.current
       const s = Math.min(6, Math.max(1, antes.s * Math.exp(-e.deltaY * 0.0015)))
-      pintar(limitar({ s, x: p.x - ((p.x - antes.x) / antes.s) * s, y: p.y - ((p.y - antes.y) / antes.s) * s }, a))
+      pintar(limitar({ s, x: p.x - ((p.x - antes.x) / antes.s) * s, y: p.y - ((p.y - antes.y) / antes.s) * s }, a, margem))
       clearTimeout(fim)
       fim = window.setTimeout(() => setZoom(vivo.current), 120)
     }
@@ -244,7 +305,9 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
             ))}
           </g>
           {trajeto && trajeto.length > 1 && <Trajeto ids={trajeto} px={px} />}
-          {territorios.map((t) =>
+          {pecas
+            ? <g className="pecas">{pecas(px)}</g>
+            : territorios.map((t) =>
             t.centro ? (
               <g key={t.id} className="centro" transform={`translate(${t.ficha[0]} ${t.ficha[1]}) scale(${px * (perto ? 1 : 0.7)})`}>
                 <circle r="8" fill="#fff" stroke="#0F2430" strokeWidth="2.6" />
@@ -262,6 +325,11 @@ export function Mapa({ cor, fortes = [], nomes = [], trajeto, aoTocar, foco, con
           )}
         </g>
       </svg>
+      {pecas && (zoom.s > 1.05 || Math.abs(zoom.x - inteiro.x) > 20) && (
+        <button className="ver-tudo" onPointerDown={(e) => e.stopPropagation()} onClick={() => irPara(inteiro)}>
+          Ver tudo
+        </button>
+      )}
     </div>
   )
 }

@@ -9,7 +9,8 @@
     "test": "vitest run",
     "telas": "node testes/telas.mjs",
     "toque": "node testes/toque.mjs",
-    "experimentar": "node testes/experimentar.mjs"
+    "experimentar": "node testes/experimentar.mjs",
+    "jogar": "node testes/jogar.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

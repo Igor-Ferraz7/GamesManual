@@ -300,29 +300,8 @@
   text-align: left;
 }
 
-.abas {
-  display: flex;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 13px;
-  background: #cddde1;
-}
 
-.abas button {
-  flex: 1 1 auto;
-  min-height: 42px;
-  padding: 0 5px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: inherit;
-  font: 600 16px/1 'Barlow Semi Condensed', sans-serif;
-}
 
-.abas button[aria-selected='true'] {
-  background: var(--escuro);
-  color: #fff;
-}
 
 /* Dados, chances e cartas: controles de um lado, resultado do outro */
 .mesa {
@@ -355,46 +334,12 @@
   max-width: 640px;
 }
 
-.contador > span {
-  display: block;
-  margin-bottom: 3px;
-  font-weight: 600;
-}
 
-.contador > div {
-  display: flex;
-  gap: 5px;
-}
 
-.contador button,
-.contador output {
-  min-height: 48px;
-  border-radius: 11px;
-}
 
-.contador button {
-  width: 62px;
-  border: 0;
-  background: #fff;
-  color: inherit;
-  font: 700 28px/1 'Barlow Semi Condensed', sans-serif;
-}
 
-.contador button:disabled {
-  opacity: 0.4;
-}
 
-.contador output {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font: 800 34px/1 'Saira Extra Condensed', sans-serif;
-}
 
-.contador output[data-claro='true'] {
-  color: var(--escuro);
-}
 
 .duelos {
   display: grid;
@@ -433,11 +378,6 @@
   font-weight: 500;
 }
 
-.dado {
-  display: block;
-  width: 60px;
-  height: 60px;
-}
 
 .passos-ar {
   display: grid;

@@ -4,23 +4,10 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { abrir, espera, rodar } from './pessoa.mjs'
+import { abrir, dados, espera, rodar, territorios, tocarNo } from './pessoa.mjs'
 
-const dados = (n) => JSON.parse(readFileSync(new URL(`../war2-base/dados/${n}.json`, import.meta.url), 'utf8'))
-const territorios = dados('territorios')
 const nome = (id) => territorios.find((t) => t.id === id).nome
 const slides = JSON.parse(readFileSync(new URL('../war2-base/slides/indice.json', import.meta.url), 'utf8'))
-
-/** Toca no lugar da ficha do território, onde quer que ele esteja na tela. */
-async function tocarNo(u, id, toque) {
-  const [fx, fy] = territorios.find((t) => t.id === id).ficha
-  const p = await u.pagina.evaluate(([x, y]) => {
-    const r = new DOMPoint(x, y).matrixTransform(document.querySelector('.mapa svg > g').getScreenCTM())
-    return [r.x, r.y]
-  }, [fx, fy])
-  if (toque) await u.pagina.touchscreen.tap(...p)
-  else await u.pagina.mouse.click(...p)
-}
 
 async function fronteiras(w, h, toque) {
   const u = await abrir(w, h, { toque, hash: '#/s/vizinho' })
