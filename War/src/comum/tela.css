@@ -3,7 +3,9 @@
   left: 0;
   top: 0;
   box-sizing: border-box;
+  /* clip, e não só hidden: com hidden o navegador ainda rola a tela sozinho (foco, scrollIntoView). */
   overflow: hidden;
+  overflow: clip;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
@@ -12,16 +14,16 @@
 .tela {
   position: relative;
   overflow: hidden;
+  overflow: clip;
   transform-origin: 0 0;
   container-type: size;
 }
 
 .aviso-girar {
   position: absolute;
-  /* 30px para o lado: não cobre a barra do palco girado. */
-  left: calc(50% + 30px);
-  bottom: max(28px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   gap: 12px;

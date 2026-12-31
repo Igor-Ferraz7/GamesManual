@@ -1,75 +1,59 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { gravar, ler } from '../comum/guardar'
+import { useCallback, useEffect, useState } from 'react'
+import { gravar } from '../comum/guardar'
 import { AvisoGirar, Tela, useGirar } from '../comum/Tela'
-import {
-  abertoComoApp,
-  alternarTelaCheia,
-  temTelaCheia,
-  useTelaAcesa,
-  useTelaCheia,
-} from '../comum/telaCheia'
+import { alternarTelaCheia, temTelaCheia, useTelaAcesa } from '../comum/telaCheia'
+import { BotaoTelaCheia, Passar, Pular } from './Controles'
 import { Indice } from './Indice'
+import { Inicio } from './Inicio'
 import { Palco } from './Palco'
-import { corDaFase, posicaoDoHash, slides } from './slides'
+import { posicaoDoHash, slides } from './slides'
 import { TelaDeInicio } from './TelaDeInicio'
 import './guia.css'
+import './inicio.css'
 
 const COLINHA = posicaoDoHash('#colinha')
 
-function posicaoInicial() {
-  const doLink = posicaoDoHash(location.hash)
-  if (doLink >= 0) return doLink
-  return Math.max(posicaoDoHash(`#${ler('slide') ?? ''}`), 0)
+/** `null` é a tela inicial. */
+function doEndereco(): number | null {
+  const i = posicaoDoHash(location.hash)
+  return i >= 0 ? i : null
 }
 
 export function Guia() {
-  const [posicao, setPosicao] = useState(posicaoInicial)
+  const [posicao, setPosicao] = useState(doEndereco)
   const [indice, setIndice] = useState(false)
   const [passos, setPassos] = useState(false)
-  const [barra, setBarra] = useState(true)
   const { girar, mudarGirar } = useGirar()
-  const cheia = useTelaCheia()
-  const relogio = useRef(0)
   useTelaAcesa()
 
-  const slide = slides[posicao]
+  const noInicio = posicao === null
 
-  /** Folhear troca o endereço; saltar por link ou índice permite voltar. */
-  const ir = useCallback((para: number, salto = false) => {
-    const i = Math.min(Math.max(para, 0), slides.length - 1)
-    const endereco = `#/s/${slides[i].id}`
+  /** Folhear troca o endereço; saltar (link, índice, início) permite voltar. */
+  const ir = useCallback((para: number | null, salto = false) => {
+    const i = para === null ? null : Math.min(Math.max(para, 0), slides.length - 1)
+    const endereco = i === null ? '#/' : `#/s/${slides[i].id}`
     if (location.hash !== endereco)
       history[salto ? 'pushState' : 'replaceState'](null, '', endereco)
     setPosicao(i)
   }, [])
 
-  const mostrarBarra = useCallback((ms = 4000) => {
-    clearTimeout(relogio.current)
-    setBarra(true)
-    relogio.current = window.setTimeout(() => setBarra(false), ms)
-  }, [])
-
-  const esconderBarra = () => {
-    clearTimeout(relogio.current)
-    setBarra(false)
-  }
-
-  useEffect(() => mostrarBarra(5000), [mostrarBarra])
+  useEffect(() => {
+    if (posicao === null) {
+      document.title = 'WAR II'
+      return
+    }
+    const s = slides[posicao]
+    gravar('slide', s.id)
+    document.title = posicao ? `${s.titulo} · WAR II` : s.titulo
+  }, [posicao])
 
   useEffect(() => {
-    gravar('slide', slide.id)
-    document.title = posicao ? `${slide.titulo} · WAR II` : slide.titulo
-  }, [slide, posicao])
-
-  useEffect(() => {
-    if (posicaoDoHash(location.hash) < 0) ir(posicao)
     const mudou = () => {
-      const i = posicaoDoHash(location.hash)
-      if (i >= 0) setPosicao(i)
+      setIndice(false)
+      setPosicao(doEndereco())
     }
     addEventListener('popstate', mudou)
     return () => removeEventListener('popstate', mudou)
-    // Só na abertura: depois disso, quem manda é `ir`.
   }, [])
 
   useEffect(() => {
@@ -77,9 +61,11 @@ export function Guia() {
       if (e.ctrlKey || e.metaKey || e.altKey || passos) return
       if (e.key === 'Escape') return setIndice(false)
       if (indice) return
-      if (e.key === 'Tab') return mostrarBarra(8000)
-      // Espaço e Enter num botão ou link focado continuam sendo do botão.
-      const focado = document.activeElement !== document.body
+      if (e.key === 'f' || e.key === 'F') {
+        if (temTelaCheia) alternarTelaCheia()
+        return
+      }
+      if (posicao === null) return
       switch (e.key) {
         case 'ArrowRight':
         case 'PageDown':
@@ -90,7 +76,8 @@ export function Guia() {
           ir(posicao - 1)
           break
         case ' ':
-          if (focado) return
+          // Num botão focado, espaço continua sendo do botão.
+          if (document.activeElement !== document.body) return
           ir(posicao + (e.shiftKey ? -1 : 1))
           break
         case 'Home':
@@ -99,10 +86,6 @@ export function Guia() {
         case 'End':
           ir(slides.length - 1)
           break
-        case 'f':
-        case 'F':
-          if (temTelaCheia) alternarTelaCheia()
-          break
         default:
           return
       }
@@ -110,11 +93,12 @@ export function Guia() {
     }
     addEventListener('keydown', tecla)
     return () => removeEventListener('keydown', tecla)
-  }, [posicao, indice, passos, ir, mostrarBarra])
+  }, [posicao, indice, passos, ir])
 
   return (
+    // A tela inicial se adapta ao celular em pé. Só os slides precisam girar.
     <Tela
-      girar={girar}
+      girar={girar && !noInicio}
       emPe={(m) => (
         <>
           <AvisoGirar girada={m.girada} naoGirar={() => mudarGirar(false)} />
@@ -124,74 +108,52 @@ export function Guia() {
     >
       {(m) => (
         <>
-          <div
-            className="leitura"
-            inert={indice || passos}
-            onPointerMove={(e) => e.pointerType === 'mouse' && !e.buttons && mostrarBarra(2500)}
-          >
-            <Palco
-              medidas={m}
-              posicao={posicao}
-              aoGesto={(g) => {
-                if (g === 'meio') barra ? esconderBarra() : mostrarBarra()
-                else {
-                  esconderBarra()
-                  ir(posicao + (g === 'proximo' ? 1 : -1))
-                }
-              }}
-              aoLink={(hash) => {
-                const i = posicaoDoHash(hash)
-                // Na própria Colinha, o ≡ não teria para onde ir: abre o índice.
-                if (i === posicao && i === COLINHA) setIndice(true)
-                else if (i >= 0) ir(i, true)
-              }}
-            />
-            <div className="barra" data-visivel={barra} onFocus={() => mostrarBarra(8000)}>
-              <button onClick={() => setIndice(true)}>
-                <b aria-hidden="true">≡</b> Índice
-              </button>
-              <p>{posicao === 0 ? 'Deslize para passar' : slide.titulo}</p>
-              {m.celularEmPe && (
-                <button onClick={() => mudarGirar(!girar)}>{girar ? 'Não girar' : 'Girar'}</button>
-              )}
-              {temTelaCheia && !abertoComoApp && (
-                <button onClick={alternarTelaCheia}>{cheia ? 'Sair da tela cheia' : 'Tela cheia'}</button>
-              )}
-              {!temTelaCheia && !abertoComoApp && (
-                <button onClick={() => setPassos(true)}>Tela de Início</button>
-              )}
-              <div className="passar">
-                <button aria-label="Página anterior" disabled={posicao === 0} onClick={() => ir(posicao - 1)}>
-                  ‹
-                </button>
-                <span>
-                  {posicao + 1}/{slides.length}
-                </span>
-                <button
-                  aria-label="Próxima página"
-                  disabled={posicao === slides.length - 1}
-                  onClick={() => ir(posicao + 1)}
-                >
-                  ›
-                </button>
-              </div>
-            </div>
-            <div className="progresso" aria-hidden="true">
-              <i
-                style={{
-                  transform: `scaleX(${(posicao + 1) / slides.length})`,
-                  background: corDaFase(slide),
-                }}
+          {posicao === null ? (
+            <div className="camada-inicio" inert={indice || passos}>
+              <Inicio
+                abrir={(i) => ir(i, true)}
+                abrirIndice={() => setIndice(true)}
+                verPassos={() => setPassos(true)}
               />
             </div>
-          </div>
+          ) : (
+            <div className="leitura" inert={indice || passos}>
+              <Passar lado="voltar" posicao={posicao} ir={ir} />
+              <Palco
+                medidas={m}
+                posicao={posicao}
+                aoGesto={(g) => ir(posicao + (g === 'proximo' ? 1 : -1))}
+                aoLink={(hash) => {
+                  const i = posicaoDoHash(hash)
+                  // Na própria Colinha, o ≡ não teria para onde ir: abre o índice.
+                  if (i === posicao && i === COLINHA) setIndice(true)
+                  else if (i >= 0) ir(i, true)
+                }}
+              />
+              <Passar lado="avancar" posicao={posicao} ir={ir} />
+              <nav className="barra">
+                <button className="botao" onClick={() => ir(null, true)}>
+                  Início
+                </button>
+                <button className="botao" onClick={() => setIndice(true)}>
+                  Índice
+                </button>
+                <Pular posicao={posicao} ir={ir} girada={m.girada} />
+                {m.celularEmPe && (
+                  <button className="botao" onClick={() => mudarGirar(!girar)}>
+                    {girar ? 'Não girar' : 'Girar'}
+                  </button>
+                )}
+                <BotaoTelaCheia verPassos={() => setPassos(true)} />
+              </nav>
+            </div>
+          )}
           {indice && (
             <Indice
-              posicao={posicao}
+              posicao={posicao ?? 0}
               fechar={() => setIndice(false)}
               escolher={(i) => {
                 setIndice(false)
-                esconderBarra()
                 ir(i, true)
               }}
             />

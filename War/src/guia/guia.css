@@ -1,12 +1,23 @@
-.leitura,
-.area,
-.camada {
+/* Voltar | slide | Avançar, com a barra embaixo. Nada cobre o slide. */
+.leitura {
+  --lado: 54px;
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template: 'voltar slide avancar' minmax(0, 1fr) 'barra barra barra' auto / var(--lado) minmax(0, 1fr) var(--lado);
+}
+
+@container (min-width: 1000px) {
+  .leitura {
+    --lado: 72px;
+  }
 }
 
 .area {
+  grid-area: slide;
+  position: relative;
   overflow: hidden;
+  overflow: clip;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -14,6 +25,8 @@
 }
 
 .camada {
+  position: absolute;
+  inset: 0;
   transform-origin: 0 0;
 }
 
@@ -28,109 +41,208 @@
   font-size: 40px;
 }
 
-.progresso {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: rgb(15 36 48 / 0.55);
-  pointer-events: none;
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
 }
 
-.progresso i {
-  display: block;
-  height: 100%;
-  transform-origin: 0 0;
-  transition: transform 0.2s;
+/* O lado inteiro é clicável; o círculo mostra onde. */
+.passar {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 700 19px/1 'Barlow Semi Condensed', sans-serif;
+}
+
+.passar.voltar {
+  grid-area: voltar;
+}
+
+.passar.avancar {
+  grid-area: avancar;
+}
+
+.passar svg {
+  width: 26px;
+  height: 26px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #23465a;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.passar.avancar svg {
+  background: var(--amarelo);
+  color: var(--escuro);
+}
+
+.passar:active svg {
+  transform: scale(0.92);
+}
+
+.passar:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* O nome continua para leitores de tela. */
+.passar span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .barra {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  grid-area: barra;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px 10px;
-  background: var(--escuro);
-  box-shadow: 0 -2px 14px rgb(0 0 0 / 0.35);
-  touch-action: manipulation;
-  visibility: hidden;
-  transform: translateY(100%);
-  transition:
-    transform 0.18s,
-    visibility 0s 0.18s;
+  gap: 6px;
+  padding: 0 8px;
+  height: 46px;
 }
 
-.barra[data-visivel='true'] {
-  visibility: visible;
-  transform: none;
-  transition: transform 0.18s;
-}
-
-.barra button {
+.botao {
   flex: none;
-  min-width: 48px;
-  min-height: 46px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
   border-radius: 10px;
-  background: #23465a;
+  background: none;
   color: #fff;
   font: 700 18px/1 'Barlow Semi Condensed', sans-serif;
   white-space: nowrap;
 }
 
-.barra button b {
-  font-size: 24px;
-  vertical-align: -2px;
-  margin-right: 3px;
-}
-
-.barra button:disabled {
-  opacity: 0.35;
-}
-
-.barra p {
+.pular {
+  position: relative;
   flex: 1;
   min-width: 0;
-  margin: 0 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--apagado);
-}
-
-.passar {
-  flex: none;
   display: flex;
   align-items: center;
+  gap: 10px;
+  padding: 0 6px;
 }
 
-.passar button {
-  font-size: 30px;
-  padding-bottom: 5px;
+.faixa {
+  flex: 1;
+  min-width: 0;
+  touch-action: none;
+  cursor: pointer;
 }
 
-.passar span {
-  min-width: 58px;
-  text-align: center;
+/* O dedo é da .faixa; o input fica para teclado e leitores de tela. */
+.pular input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: no-repeat center / 100% 8px;
+  pointer-events: none;
+}
+
+.pular input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--escuro);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.pular input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--escuro);
+}
+
+.pular output {
+  min-width: 50px;
+  text-align: right;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Celular em pé sem girar: a barra quebra em duas linhas. */
+.destino {
+  position: absolute;
+  left: 50%;
+  bottom: 50px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--escuro);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.45);
+  font-size: 22px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Celular em pé sem girar: sobra altura e falta largura. Botões grandes embaixo. */
 @container (max-width: 560px) {
+  .leitura {
+    grid-template: 'slide slide' minmax(0, 1fr) 'barra barra' auto 'voltar avancar' 72px / 1fr 1fr;
+    gap: 0 10px;
+    padding: 0 10px 10px;
+  }
+  .area {
+    margin: 0 -10px;
+  }
+  .passar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 14px;
+    background: #23465a;
+  }
+  .passar.avancar {
+    flex-direction: row-reverse;
+    background: var(--amarelo);
+    color: var(--escuro);
+  }
+  .passar.avancar svg,
+  .passar svg {
+    padding: 0;
+    background: none;
+  }
+  .passar span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
   .barra {
     flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    height: auto;
+    padding: 0 0 6px;
   }
-  .barra p {
+  .pular {
     order: -1;
     flex-basis: 100%;
   }
-  .passar {
-    margin-left: auto;
+  .destino {
+    white-space: normal;
+    width: max-content;
+    max-width: 90%;
+    box-sizing: border-box;
   }
 }
 
@@ -305,12 +417,4 @@
   background: var(--amarelo);
   color: inherit;
   font: 700 20px/1 'Barlow Semi Condensed', sans-serif;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .barra,
-  .barra[data-visivel='true'],
-  .progresso i {
-    transition: none;
-  }
 }

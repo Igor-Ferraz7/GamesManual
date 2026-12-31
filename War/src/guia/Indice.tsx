@@ -5,9 +5,14 @@ type Props = { posicao: number; escolher: (i: number) => void; fechar: () => voi
 
 export function Indice({ posicao, escolher, fechar }: Props) {
   const atual = useRef<HTMLButtonElement>(null)
+  const rolagem = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    atual.current?.scrollIntoView({ block: 'center' })
-    atual.current?.focus({ preventScroll: true })
+    const lista = rolagem.current
+    const item = atual.current
+    if (!lista || !item) return
+    // Rola só a lista. scrollIntoView empurraria a tela inteira junto.
+    lista.scrollTop = item.offsetTop - (lista.clientHeight - item.offsetHeight) / 2
+    item.focus({ preventScroll: true })
   }, [])
 
   return (
@@ -18,7 +23,7 @@ export function Indice({ posicao, escolher, fechar }: Props) {
           ×
         </button>
       </header>
-      <div className="rolagem">
+      <div ref={rolagem} className="rolagem">
         {BLOCOS.map((bloco) => (
           <section key={bloco.id}>
             <h3>{bloco.nome}</h3>

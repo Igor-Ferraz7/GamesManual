@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Medidas } from '../comum/Tela'
 import {
   deslize,
@@ -7,7 +7,7 @@ import {
   paraLocal,
   pinca,
   SEM_ZOOM,
-  toque,
+  type Area,
   type Gesto,
   type Ponto,
   type Zoom,
@@ -25,7 +25,7 @@ type Props = {
 const linkEm = (e: Event) =>
   e.composedPath().find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement)
 
-/** O slide de 1260 × 600, escalado inteiro, com deslizar, tocar, pinça e toque duplo. */
+/** O slide de 1260 × 600, escalado inteiro, com deslizar, pinça e toque duplo. */
 export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
   const camada = useRef<HTMLDivElement>(null)
   const zoom = useRef<Zoom>(SEM_ZOOM)
@@ -35,7 +35,31 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
   const foiPinca = useRef(false)
   const ultimoToque = useRef(0)
 
-  const escala = Math.min(m.largura / LARGURA, m.altura / ALTURA)
+  const area = useRef<HTMLDivElement>(null)
+  const [a, setA] = useState<Area>({ largura: 0, altura: 0 })
+  useLayoutEffect(() => {
+    const el = area.current!
+    // Medidas de layout: não mudam com o giro por CSS.
+    const medir = () =>
+      setA((antes) =>
+        antes.largura === el.clientWidth && antes.altura === el.clientHeight
+          ? antes
+          : { largura: el.clientWidth, altura: el.clientHeight },
+      )
+    medir()
+    const olheiro = new ResizeObserver(medir)
+    olheiro.observe(el)
+    return () => olheiro.disconnect()
+  }, [])
+
+  const escala = Math.min(a.largura / LARGURA, a.altura / ALTURA)
+
+  /** Do toque na tela física para dentro da área do slide. */
+  const local = (e: PointerEvent): Ponto => {
+    const p = paraLocal({ x: e.clientX, y: e.clientY }, m)
+    const el = area.current!
+    return { x: p.x - el.offsetLeft, y: p.y - el.offsetTop }
+  }
 
   const pintar = (z: Zoom, arrasto = 0) => {
     if (camada.current)
@@ -47,7 +71,7 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
   useEffect(() => {
     zoom.current = SEM_ZOOM
     pintar(SEM_ZOOM)
-  }, [posicao, m])
+  }, [posicao, a])
 
   const recomecar = () => {
     const pontos = [...dedos.current.values()]
@@ -61,7 +85,7 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
 
   const desceu = (e: PointerEvent) => {
     if (e.button !== 0 || dedos.current.size >= 2) return
-    dedos.current.set(e.pointerId, paraLocal({ x: e.clientX, y: e.clientY }, m))
+    dedos.current.set(e.pointerId, local(e))
     if (dedos.current.size === 1) {
       arrastou.current = false
       foiPinca.current = false
@@ -74,13 +98,13 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
 
   const moveu = (e: PointerEvent) => {
     if (!dedos.current.has(e.pointerId)) return
-    const p = paraLocal({ x: e.clientX, y: e.clientY }, m)
+    const p = local(e)
     dedos.current.set(e.pointerId, p)
     const pontos = [...dedos.current.values()]
     const { p: de, zoom: antes, dedos: antesDedos } = inicio.current
 
     if (pontos.length === 2) {
-      zoom.current = pinca(antes, antesDedos as [Ponto, Ponto], pontos as [Ponto, Ponto], m)
+      zoom.current = pinca(antes, antesDedos as [Ponto, Ponto], pontos as [Ponto, Ponto], a)
       pintar(zoom.current)
       return
     }
@@ -93,7 +117,7 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
       e.currentTarget.setPointerCapture(e.pointerId)
     }
     if (zoom.current.s > 1) {
-      zoom.current = limitar({ s: antes.s, x: antes.x + dx, y: antes.y + dy }, m)
+      zoom.current = limitar({ s: antes.s, x: antes.x + dx, y: antes.y + dy }, a)
       pintar(zoom.current)
     } else if (!foiPinca.current && Math.abs(dx) > Math.abs(dy)) {
       pintar(SEM_ZOOM, dx * 0.6)
@@ -117,23 +141,20 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
       if (g) aoGesto(g)
       return
     }
-    if (linkEm(e.nativeEvent)) return
-    if (zoom.current.s > 1) {
-      // Com zoom, as bordas não trocam de slide. Toque duplo volta ao normal.
+    if (zoom.current.s > 1 && !linkEm(e.nativeEvent)) {
+      // Toque duplo volta ao tamanho normal.
       const agora = performance.now()
       if (agora - ultimoToque.current < 320) {
         zoom.current = SEM_ZOOM
         pintar(SEM_ZOOM)
         ultimoToque.current = 0
       } else ultimoToque.current = agora
-      return
     }
-    const g = toque(p, m.largura)
-    if (g) aoGesto(g)
   }
 
   return (
     <div
+      ref={area}
       className="area"
       onPointerDown={desceu}
       onPointerMove={moveu}
@@ -153,8 +174,8 @@ export function Palco({ medidas: m, posicao, aoGesto, aoLink }: Props) {
           style={{
             width: LARGURA,
             height: ALTURA,
-            left: (m.largura - LARGURA * escala) / 2,
-            top: (m.altura - ALTURA * escala) / 2,
+            left: (a.largura - LARGURA * escala) / 2,
+            top: (a.altura - ALTURA * escala) / 2,
             transform: `scale(${escala})`,
           }}
         >

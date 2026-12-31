@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Medidas } from '../src/comum/Tela'
-import { deslize, paraLocal, pinca, SEM_ZOOM, toque } from '../src/guia/gestos'
+import { deslize, paraLocal, pinca, SEM_ZOOM } from '../src/guia/gestos'
 
 const deitada: Medidas = { largura: 844, altura: 390, esquerda: 0, topo: 0, girada: false, celularEmPe: false }
 const girada: Medidas = { ...deitada, girada: true, celularEmPe: true }
@@ -18,12 +18,6 @@ describe('gestos', () => {
     expect(deslize({ x: 250, y: 200 }, { x: 400, y: 190 }, 300)).toBe('anterior')
     expect(deslize({ x: 400, y: 100 }, { x: 390, y: 300 }, 300)).toBeNull()
     expect(deslize({ x: 400, y: 100 }, { x: 300, y: 200 }, 300)).toBeNull()
-  })
-
-  it('separa as bordas do meio', () => {
-    expect(toque({ x: 20, y: 100 }, 844)).toBe('anterior')
-    expect(toque({ x: 830, y: 100 }, 844)).toBe('proximo')
-    expect(toque({ x: 420, y: 100 }, 844)).toBe('meio')
   })
 
   it('a pinça amplia em volta dos dedos e nunca mostra fora do slide', () => {

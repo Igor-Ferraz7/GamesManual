@@ -2,7 +2,8 @@ import type { Medidas } from '../comum/Tela'
 
 export type Ponto = { x: number; y: number }
 export type Zoom = { s: number; x: number; y: number }
-export type Gesto = 'proximo' | 'anterior' | 'meio' | null
+export type Gesto = 'proximo' | 'anterior' | null
+export type Area = { largura: number; altura: number }
 
 export const SEM_ZOOM: Zoom = { s: 1, x: 0, y: 0 }
 /** Até aqui o dedo tremeu; daqui em diante, arrastou. */
@@ -24,16 +25,9 @@ export function deslize(de: Ponto, ate: Ponto, ms: number): Gesto {
   return dx < 0 ? 'proximo' : 'anterior'
 }
 
-export function toque(p: Ponto, largura: number): Gesto {
-  const borda = Math.min(Math.max(largura * 0.14, 56), 160)
-  if (p.x < borda) return 'anterior'
-  if (p.x > largura - borda) return 'proximo'
-  return 'meio'
-}
-
 const entre = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
 
-export function limitar(z: Zoom, m: Medidas): Zoom {
+export function limitar(z: Zoom, m: Area): Zoom {
   if (z.s <= 1) return SEM_ZOOM
   return {
     s: z.s,
@@ -43,7 +37,7 @@ export function limitar(z: Zoom, m: Medidas): Zoom {
 }
 
 /** O ponto do slide que estava entre os dedos continua entre os dedos. */
-export function pinca(antes: Zoom, de: [Ponto, Ponto], ate: [Ponto, Ponto], m: Medidas): Zoom {
+export function pinca(antes: Zoom, de: [Ponto, Ponto], ate: [Ponto, Ponto], m: Area): Zoom {
   const meio = ([a, b]: [Ponto, Ponto]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
   const abertura = ([a, b]: [Ponto, Ponto]) => Math.hypot(a.x - b.x, a.y - b.y) || 1
   const s = entre((antes.s * abertura(ate)) / abertura(de), 1, 5)

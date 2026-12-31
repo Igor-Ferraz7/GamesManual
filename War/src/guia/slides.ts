@@ -45,6 +45,11 @@ export const FASES: Record<string, { nome: string; cor: string }> = {
 
 export const corDaFase = (s: Slide) => (s.fase && FASES[s.fase]?.cor) || '#9FB8C0'
 
+/** Uma faixa por slide, na cor da fase: fundo do controle de pular. */
+export const trilha = `linear-gradient(90deg,${slides
+  .map((s, i) => `${corDaFase(s)} ${(i / slides.length) * 100}% ${((i + 1) / slides.length) * 100}%`)
+  .join(',')})`
+
 /** Aceita `#/s/medit` e também `#medit`, como nos links de dentro dos slides. */
 export function posicaoDoHash(hash: string): number {
   const id = hash.replace(/^#(\/s\/)?/, '')

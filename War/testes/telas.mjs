@@ -11,7 +11,7 @@ const TELAS = [
   { w: 740, h: 360, toque: true },
   { w: 1366, h: 768 },
   { w: 1180, h: 820, toque: true },
-  { w: 1260, h: 600 }, // tamanho original, para comparar com o PDF
+  { w: 1404, h: 646 }, // sobra 1260 × 600 para o slide: tamanho original, para comparar com o PDF
 ]
 const fotos = fileURLToPath(new URL('../fotos/', import.meta.url))
 const slides = JSON.parse(readFileSync(new URL('../war2-base/slides/indice.json', import.meta.url), 'utf8'))
@@ -35,26 +35,38 @@ async function conferir({ w, h, toque = false }) {
   pagina.on('response', (r) => r.status() >= 400 && erros.push(`${nome}: ${r.status()} ${r.url()}`))
 
   await pagina.goto(endereco)
-  await pagina.locator('section#capa').waitFor()
+  await pagina.getByRole('heading', { name: 'Manual' }).waitFor()
   await pagina.evaluate(() => document.fonts.ready)
-  await pagina.addStyleTag({ content: '.barra,.aviso-girar,.progresso{display:none!important}' })
+  await pagina.screenshot({ path: `${fotos}${nome}/00-inicio.png` })
+  const vaza = await pagina.evaluate(() => {
+    const m = document.querySelector('.inicio')
+    return m.scrollWidth > m.clientWidth + 1 || m.scrollHeight > document.querySelector('.camada-inicio').clientHeight + 1
+  })
+  if (vaza) erros.push(`${nome}: a tela inicial não coube`)
+  await pagina.addStyleTag({ content: '.aviso-girar{display:none!important}' })
 
   const gira = w < h && w < 600
-  const escala = gira ? Math.min(h / 1260, w / 600) : Math.min(w / 1260, h / 600)
   for (const s of slides) {
     await pagina.evaluate((id) => (location.hash = `#/s/${id}`), s.id)
     const alvo = pagina.locator(`section#${s.id}`)
     await alvo.waitFor()
     await pagina.evaluate(() => document.fonts.ready)
     const c = await alvo.boundingBox()
-    const esperado = gira ? [600 * escala, 1260 * escala] : [1260 * escala, 600 * escala]
-    const certo =
-      Math.abs(c.width - esperado[0]) < 1 &&
-      Math.abs(c.height - esperado[1]) < 1 &&
-      Math.abs(c.x - (w - c.width) / 2) < 1 &&
-      Math.abs(c.y - (h - c.height) / 2) < 1
-    if (!certo) erros.push(`${nome} ${s.id}: palco fora do lugar ${JSON.stringify(c)}`)
-    await pagina.screenshot({ path: `${fotos}${nome}/${String(s.pagina).padStart(2, '0')}.png` })
+    const [largura, altura] = gira ? [c.height, c.width] : [c.width, c.height]
+    if (Math.abs(largura / altura - 2.1) > 0.02) erros.push(`${nome} ${s.id}: slide deformado ${largura} × ${altura}`)
+    // O slide usa toda a altura ou toda a largura que sobra dos botões.
+    const [telaL, telaA] = gira ? [h, w] : [w, h]
+    const lado = telaL >= 1000 ? 72 : 54
+    if (Math.abs(largura - Math.min(telaL - 2 * lado, (telaA - 46) * 2.1)) > 1.5)
+      erros.push(`${nome} ${s.id}: slide com largura ${largura}`)
+    // Nada sai da tela e nenhum controle cobre o slide.
+    for (const [q, b] of [['slide', c], ...(await Promise.all(['.voltar', '.avancar', '.barra'].map(async (q) => [q, await pagina.locator(q).boundingBox()])))]) {
+      if (b.x < -0.5 || b.y < -0.5 || b.x + b.width > w + 0.5 || b.y + b.height > h + 0.5) erros.push(`${nome} ${s.id}: ${q} fora da tela`)
+      if (q !== 'slide' && b.x < c.x + c.width - 0.5 && c.x < b.x + b.width - 0.5 && b.y < c.y + c.height - 0.5 && c.y < b.y + b.height - 0.5)
+        erros.push(`${nome} ${s.id}: ${q} cobre o slide`)
+    }
+    const path = `${fotos}${nome}/${String(s.pagina).padStart(2, '0')}.png`
+    await pagina.screenshot(w === 1404 ? { path, clip: c } : { path })
   }
   await contexto.close()
 }
