@@ -1,3 +1,5 @@
+import type { Pergunta } from '../manual/pecas'
+
 // Regras do Say My Name, com texto próprio, a partir do manual oficial da Buró (versão de 05/2024).
 export const MANUAL = 'https://burobrasil.com/wp-content/uploads/2024/05/SMN_regras_web_05-2024.pdf'
 export const SEGUNDOS = 30
@@ -86,7 +88,6 @@ export const baralho = (pessoas: number, cada = CARTAS_POR_PESSOA) => ({ princip
 /** Todos contra todos: 5 cartas, mais 1 por adversário, e devolve 2. */
 export const maoTodosContraTodos = (pessoas: number) => ({ recebe: 5 + pessoas - 1, fica: 5 + pessoas - 1 - 2 })
 
-export type Pergunta = { rodada: string; carta?: string; pergunta: string; pode: boolean; porque: string }
 export const PERGUNTAS: Pergunta[] = [
   { rodada: 'Rodada 1', carta: 'Tropa de Elite', pergunta: 'Dizer “é um filme de polícia”', pode: true, porque: 'Não usa nenhuma palavra do nome. Na Rodada 1, o resto está liberado.' },
   { rodada: 'Rodada 1', carta: 'O Senhor dos Anéis', pergunta: 'Dizer “Lord of the Rings”', pode: false, porque: 'Tradução não vale, nem o título usado em outro país.' },

@@ -15,7 +15,12 @@ export default defineConfig({
   test: { include: ['testes/*.test.ts'] },
   build: {
     rollupOptions: {
-      input: { inicio: caminho('index.html'), smn: caminho('say-my-name/index.html'), placar: caminho('placar/index.html') },
+      input: {
+        inicio: caminho('index.html'),
+        smn: caminho('say-my-name/index.html'),
+        hitster: caminho('hitster/index.html'),
+        placar: caminho('placar/index.html'),
+      },
     },
   },
 })
