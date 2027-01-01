@@ -208,6 +208,11 @@ footer {
 .jogo[data-cor='balao'] .miudo {
   color: #5a4a80;
 }
+.jogo[data-cor='disco'] {
+  background: #5a2a6e;
+  --botao: #ffd23f;
+  --letra: #1b1230;
+}
 .acoes {
   display: flex;
   flex-wrap: wrap;
@@ -410,6 +415,60 @@ footer {
 }
 [data-certo='false'] {
   color: var(--raio);
+}
+/* Linha do tempo do Hitster: quebra em linhas, não rola de lado */
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.linha li {
+  display: grid;
+}
+.cartao {
+  width: 6.4rem;
+  min-height: 6.4rem;
+  display: grid;
+  align-content: center;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: var(--r3);
+  color: #1b1230;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+.cartao b {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.cartao[data-nova='true'] {
+  background: var(--r1);
+}
+.cartao[data-virada='true'] {
+  background: var(--r2);
+}
+.linha button {
+  width: 48px;
+  min-height: 6.4rem;
+  padding: 0;
+  background: none;
+  border: 2px dashed var(--fraco);
+  font-size: 1.4rem;
+}
+.tocando {
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--painel);
+}
+.tocando b {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.manual .abertura a.forte {
+  display: block;
 }
 details {
   border-bottom: 1px solid var(--linha);

@@ -29,6 +29,31 @@ function Desenho({ cor }: { cor: Jogo['cor'] }) {
         </g>
       </svg>
     )
+  if (cor === 'disco')
+    return (
+      <svg viewBox="0 0 320 164" aria-hidden="true">
+        <path stroke="#fbf6ea" strokeWidth="4" strokeLinecap="round" d="M8 140h304" />
+        <g stroke="#fbf6ea" strokeWidth="4" strokeLinecap="round">
+          <path d="M44 132v16M276 132v16" />
+        </g>
+        <rect x="8" y="48" width="72" height="72" rx="12" fill="#5be3b5" />
+        <rect x="240" y="48" width="72" height="72" rx="12" fill="#8fbcff" />
+        <g fill="#1b1230" fontFamily="inherit" fontWeight="800" fontSize="25" textAnchor="middle">
+          <text x="44" y="93">1975</text>
+          <text x="276" y="93">2011</text>
+        </g>
+        <circle cx="160" cy="68" r="62" fill="#1b1230" />
+        <g fill="none" stroke="#6b5a94" strokeWidth="2">
+          <circle cx="160" cy="68" r="52" />
+          <circle cx="160" cy="68" r="43" />
+          <circle cx="160" cy="68" r="34" />
+        </g>
+        <circle cx="160" cy="68" r="24" fill="#ffd23f" />
+        <text x="160" y="78" fill="#1b1230" fontFamily="inherit" fontWeight="800" fontSize="28" textAnchor="middle">
+          ?
+        </text>
+      </svg>
+    )
   return (
     <svg viewBox="0 -12 320 164" aria-hidden="true">
       <path fill="#5be3b5" d="M16 22h124a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14H62l-22 24v-24H16A14 14 0 0 1 2 80V36a14 14 0 0 1 14-14z" />
