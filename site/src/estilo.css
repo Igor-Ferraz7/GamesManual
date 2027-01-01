@@ -416,6 +416,26 @@ footer {
 [data-certo='false'] {
   color: var(--raio);
 }
+/* Atalhos para as partes de um manual longo */
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.atalhos a {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0 0.9rem;
+  border-radius: 12px;
+  background: var(--painel);
+  font-weight: 650;
+  text-decoration: none;
+}
+#fichas tr > th:first-child {
+  max-width: none;
+}
+
 /* Linha do tempo do Hitster: quebra em linhas, não rola de lado */
 .linha {
   display: flex;
