@@ -36,6 +36,28 @@ export const FICHAS: Ficha[] = [
   },
 ]
 
+/** Tudo o que mexe nas fichas, para consultar no meio da partida. */
+export const CONTAS: { quando: string; muda: string }[] = [
+  { quando: 'Disse título e artista na sua vez', muda: '+1' },
+  { quando: 'Pulou a música', muda: '−1' },
+  { quando: 'Gritou “HITSTER!” e acertou', muda: '−1' },
+  { quando: 'Gritou “HITSTER!” e errou', muda: '−1' },
+  { quando: 'Comprou uma carta', muda: '−3' },
+  { quando: 'Errou o lugar na sua vez', muda: '0' },
+]
+
+/** Onde achar cada coisa. */
+export const ATALHOS: [string, string][] = [
+  ['preparar', 'Preparar'],
+  ['turno', 'A vez'],
+  ['exemplo', 'Exemplo'],
+  ['fichas', 'Fichas'],
+  ['niveis', 'Níveis'],
+  ['juntos', 'Cooperativo'],
+  ['app', 'App e música'],
+  ['duvidas', 'Dúvidas'],
+]
+
 export type Nivel = { nome: string; fichas: number; precisa: string; ganha: string }
 export const NIVEIS: Nivel[] = [
   { nome: 'Original', fichas: 2, precisa: 'Lugar certo', ganha: 'Sim' },
@@ -72,4 +94,6 @@ export const PERGUNTAS: Pergunta[] = [
   { rodada: 'na vez de outra pessoa', pergunta: 'Trocar 3 fichas por uma carta', pode: true, porque: 'Essa troca vale a qualquer momento.' },
   { rodada: 'a qualquer momento', pergunta: 'Juntar 6 fichas', pode: false, porque: 'O limite é 5 por pessoa ou equipe.' },
   { rodada: 'antes de começar', pergunta: 'Uma pessoa jogar no Expert e outra no Original', pode: true, porque: 'Cada um pode escolher o próprio nível, para equilibrar a mesa.' },
+  { rodada: 'na sua vez, no Pro', pergunta: 'Ficar com a carta só por acertar o lugar', pode: false, porque: 'No Pro, também é preciso dizer o artista e o título.' },
+  { rodada: 'na sua vez, no Expert', pergunta: 'Ganhar uma ficha por dizer o título e o artista', pode: false, porque: 'No Pro e no Expert não se ganham fichas novas.' },
 ]

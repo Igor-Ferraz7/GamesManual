@@ -86,6 +86,7 @@ const cenas = {
         await p.locator('.jogo', { hasText: 'Hitster' }).getByRole('link', { name: 'Manual' }).click()
         await p.getByRole('heading', { name: 'Hitster', level: 1 }).waitFor()
         await conferir(p, `hitster-${t}`)
+        certo(await p.evaluate(() => [...document.querySelectorAll('.atalhos a')].every((a) => document.querySelector(a.hash))), 'hitster: atalhos levam a algum lugar')
         const linha = p.locator('#treinar')
         // 1975 antes de 1999: certo. 2017 antes de tudo: errado, e a carta sai.
         await linha.getByRole('button', { name: 'Antes de 1999' }).click()
